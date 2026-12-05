@@ -32,3 +32,19 @@ export async function readWorkspace(section, code) {
   const resource = section === 'progress' ? 'progress' : 'rfis';
   return apiRequest('/packages/' + encodeURIComponent(code) + '/' + resource);
 }
+
+export async function rfiRequest(code, operation, id, revision, body) {
+  const invalid = { status: 400, message: 'Invalid RFI request.' };
+  if (typeof code !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(code)) return invalid;
+  const base = '/packages/' + code;
+  if (operation === 'layers') return apiRequest(base + '/layers');
+  if (operation === 'create') return apiRequest(base + '/rfis', { body, method: 'POST' });
+  if (!Number.isSafeInteger(id) || id < 1) return invalid;
+  const path = base + '/rfis/' + id;
+  if (operation === 'history') return apiRequest(path + '/history');
+  if (!Number.isSafeInteger(revision) || revision < 0) return invalid;
+  const target = path + '/revisions/' + revision;
+  if (operation === 'edit') return apiRequest(target, { body, method: 'PATCH' });
+  if (!['submit','schedule','inspect','decision'].includes(operation)) return invalid;
+  return apiRequest(target + '/' + operation, { body, method: 'POST' });
+}

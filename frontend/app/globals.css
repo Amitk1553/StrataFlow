@@ -38,3 +38,15 @@ nav a{display:flex;gap:12px;align-items:center;padding:12px;border-radius:6px;ma
 .state,.standalone-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px 16px;text-align:center;color:var(--sub)}.standalone-state{min-height:100svh}.spinner{width:21px;height:21px;border:2px solid #dce4d8;border-top-color:var(--forest);border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:760px){.login-layout{grid-template-columns:1fr;padding:16px}.login-pane{min-height:calc(100svh - 32px);padding:16px 12px}.login-main{padding:50px 0}.drawing{display:none}.workspace{grid-template-columns:1fr}.sidebar{padding:16px;gap:10px}.nav-label{display:none}.sidebar nav{display:flex;gap:8px;flex-wrap:wrap}.account{margin:0;padding:10px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.account p{margin:0}.account form{margin-left:auto}.content{padding:20px 16px}.content-title{margin:26px 0}.brand{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+.rfi-tools,.rfi-view{padding:16px 20px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.rfi-tools label,.workflow-form label{display:grid;gap:6px;font-weight:600}
+.rfi-tools select{width:fit-content}.rfi-view header{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0}
+.rfi-view h2{font-size:1.55rem;font-weight:650}.rfi-view h3{font-weight:650}
+.revision-summary,.notice,.history article{padding:12px 0}.revision-summary ul,.history ul,.alert ul{list-style:disc;padding-left:22px}
+.workflow-form{display:grid;gap:16px;max-width:620px}.workflow-form button,.workflow-actions button{justify-self:start}
+.workflow-form textarea{min-height:78px;font-weight:400}.workflow-form legend{font-weight:650}
+.range-row,.action-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.range-row{margin:8px 0}
+.range-row label{flex:1 1 110px;min-width:0}.workflow-actions{min-width:0}.text-button{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--forest)}
+.notice{color:#315c3c}.history{border-top:1px solid var(--line);margin-top:24px;padding-top:12px}.history summary{cursor:pointer;font-weight:600;padding:10px 0}
+.history article{border-bottom:1px solid var(--line);margin-bottom:12px}.history ol{list-style:decimal;padding-left:22px}.history li{margin:5px 0}
+@media(max-width:500px){.rfi-view,.rfi-tools{padding:14px}.rfi-table td,.rfi-table th{padding:8px}.rfi-table td{overflow-wrap:anywhere}.workflow-form .button,.action-row .button{width:100%}.field,select,textarea{font-size:16px}}

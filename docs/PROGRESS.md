@@ -56,3 +56,9 @@
 - Added the JavaScript Next.js App Router frontend and a Compose service on localhost port 3001. Login uses the existing backend, with an HTTP-only session cookie and a current-account endpoint for role and identity.
 - Added protected navigation, package-scoped read-only views, sign-out, session restoration, and loading, empty and retryable error states.
 - Built the production frontend and ran all three services with `docker compose up --build --wait`. All 77 backend tests and all six Chrome browser tests passed. Browser tests exercised all four roles, package isolation, invalid credentials, session persistence, protected URLs, sign-out, empty inspections and recovery from an interrupted real request.
+
+## F2 RFI screens
+
+- Added contractor draft creation, editing, submission and correction revisions. Engineers can schedule, inspect, approve in full, approve selected stretches or reject from the phone layout.
+- Both roles can open revision and audit history. Submission errors show chainage gaps, curing deadlines or the conflicting RFI. A stale decision shows the server's current state and a reload action.
+- Built the production frontend. All 77 backend tests and all eight Chrome browser tests passed against isolated PostgreSQL databases. The browser tests covered missing coverage, overlapping requests, conflicting decisions from two engineers, a 375-pixel engineer viewport, corrections through R2 and the final history.

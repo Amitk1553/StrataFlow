@@ -6,7 +6,11 @@ From the repository root, run `docker compose up --build --wait` and open [the f
 
 The workspace shows assigned packages and role-specific navigation. Contractors see their organisation's RFIs, engineers see pending inspections, project managers see approved layer lengths, and admins see the user directory. Each view reads the Express API through Next.js. The backend token stays in an HTTP-only cookie.
 
+Contractors can open **My RFIs** to create a draft, enter stretches such as `10+000` to `10+500`, save edits and submit. Engineers can open **Inspections** to schedule, inspect and record a decision. Partial approval and rejection create a correction draft under the same RFI number. Open **Revision and audit history** inside the RFI to see earlier stretches, decisions and actions.
+
 To run the browser checks against the running, seeded Compose app, open a terminal in `frontend` and run `npm ci`, `npx playwright install chromium`, then `npm test`. On a machine with Google Chrome installed, set `$env:CHROME_CHANNEL='chrome'` in PowerShell to use that browser. If you set a custom demo password or frontend port, supply `DEMO_PASSWORD` and `FRONTEND_TEST_URL` to the tests.
+
+The RFI browser tests create new packages and records. To keep them in a separate database, set `API_PORT=3092` and `FRONTEND_PORT=3093` and start `docker compose -p strataflow-f2-test up --build --wait`. Point `FRONTEND_TEST_URL` at `http://localhost:3093` and `FRONTEND_TEST_API_URL` at `http://localhost:3092/api/v1` for that test run.
 
 ## Selected variant A — curing time
 

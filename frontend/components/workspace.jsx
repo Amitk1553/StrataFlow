@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Blocks, ClipboardList, FolderOpen, Gauge, LogOut, Map, Users } from 'lucide-react';
 import { Brand } from './brand';
+import { RfiWorkspace } from './rfi-workspace';
 import { Button } from './ui/button';
 import { navigation, roles } from '@/lib/navigation';
 import { readWorkspace, signOut } from '@/app/actions';
@@ -48,15 +49,8 @@ function Records({ user, section, code }) {
   } else if (section === 'progress') {
     headers = ['Layer','Approved length'];
     rows = (query.data ?? []).map(row => ({id:row.layerId,cells:[row.layer,row.kmDone.toFixed(3)+' km']}));
-  } else {
-    headers = ['RFI number','Status'];
-    for (const rfi of query.data ?? []) {
-      const rev = rfi.revisions[0];
-      if (section === 'inspections' && !['SUBMITTED','SCHEDULED','INSPECTED'].includes(rev.status)) continue;
-      rows.push({id:rfi.id,cells:[rev.displayNumber,<span className="status-tag" key="status">{rev.status.toLowerCase().replaceAll('_',' ')}</span>]});
-    }
-  }
-  const empty = section === 'inspections' ? 'No requests are awaiting inspection in this package.' : 'No records to display.';
+  } else return <RfiWorkspace user={user} code={code} list={query}/>;
+  const empty = 'No records to display.';
   return <DataState query={query} empty={empty}><DataTable headers={headers} rows={rows} empty={empty}/></DataState>;
 }
 
@@ -85,7 +79,7 @@ function Shell({ user, section }) {
           </div>)}</div> : selected && <><div className="selector"><label htmlFor="package">Package</label>
             <select id="package" value={selected} onChange={event => router.replace('?package='+encodeURIComponent(event.target.value))}>
               {packages.data?.map(pkg => <option key={pkg.id}>{pkg.code}</option>)}</select></div>
-            <Records user={user} section={section} code={selected}/></>}
+            <Records key={selected} user={user} section={section} code={selected}/></>}
         </DataState></div>}
     </main></div>;
 }

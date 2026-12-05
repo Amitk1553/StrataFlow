@@ -50,3 +50,8 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 
 - The browser opens the frontend on port 3001. Next.js calls the existing API over the internal Compose network and gets the current role from authenticated `GET /auth/me`. The localhost demo uses an HTTP-only, same-site cookie. Set `COOKIE_SECURE=true` when serving the frontend over HTTPS.
 - The shell gives each role one read-only destination alongside assigned packages. The engineer view includes submitted, scheduled and inspected revisions. F1 uses the existing demo data and login credentials.
+
+## F2 RFI screens
+
+- Engineers land on the inspection queue. The “All RFIs and history” option includes completed work and correction drafts in their package.
+- Entered inspection times use the browser's local time zone. Leaving the field empty schedules the inspection for the backend's current time.
