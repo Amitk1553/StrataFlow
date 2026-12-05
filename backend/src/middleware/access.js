@@ -28,7 +28,7 @@ export function requireMembership(prisma) {
   return async (req, _res, next) => {
     req.pkg = await prisma.package.findFirst({
       where: { code: req.params.code, members: { some: { userId: req.user.id } } },
-      select: { id: true }
+      select: { id: true, code: true }
     });
     if (!req.pkg) throw new ApiError(404, 'NOT_FOUND', 'Package not found.');
     next();

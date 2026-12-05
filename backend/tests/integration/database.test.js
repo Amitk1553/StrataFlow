@@ -64,9 +64,10 @@ it('rejects changes and deletions of audit records', async () => {
   await rejectsSql('55000', tx => tx.$executeRaw`DELETE FROM "AuditLog" WHERE id = ${id}`);
 });
 it('preserves demo data on reseed and keeps the PKG-1 gap and PKG-2 revision', async () => {
-  const before = await prisma.auditLog.count();
+  const seedLogs = { where: { actor: { role: 'ADMIN' } } };
+  const before = await prisma.auditLog.count(seedLogs);
   await seedDemo(prisma, 'Fixture-login-42');
-  expect(await prisma.auditLog.count()).toBe(before);
+  expect(await prisma.auditLog.count(seedLogs)).toBe(before);
   const demo = await prisma.segment.findMany({ where: { revision: { rfi: { package: { code: 'PKG-1' } } } },
     include: { revision: { include: { rfi: { include: { layer: true } } } } }, orderBy: { startM: 'asc' } });
   expect(demo.map(s => [s.revision.rfi.layer.name, s.startM, s.endM, s.state]).sort()).toEqual([

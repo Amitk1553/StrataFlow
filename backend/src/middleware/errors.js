@@ -1,8 +1,9 @@
 export class ApiError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, details = null) {
     super(message);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -23,6 +24,6 @@ export function errorHandler(err, req, res, next) {
   }
   res.status(error.status).json({
     success: false,
-    error: { code: error.code, message: error.message, details: null }
+    error: { code: error.code, message: error.message, details: error.details }
   });
 }

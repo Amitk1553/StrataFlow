@@ -1,0 +1,131 @@
+import { ApiError } from '../../middleware/errors.js';
+import { findGaps } from '../../domain/ranges.js';
+import { formatChainage } from '../../domain/chainage.js';
+import { transitionStatus } from '../../domain/state-machine.js';
+import { allocateNumber } from './number.js';
+import { getRfi, scope } from './service.js';
+
+const segments = { orderBy: { startM: 'asc' } };
+const transitions = { SUBMIT: 'SUBMITTED', SCHEDULE: 'SCHEDULED', INSPECT: 'INSPECTED' };
+
+function stateConflict(revision, message) {
+  return new ApiError(409, 'REVISION_CONFLICT', message, { status: revision.status, version: revision.version });
+}
+
+async function audit(tx, user, number, action, before, after) {
+  // Include segment changes in the same before/after record as the revision.
+  const snapshot = rev => JSON.parse(JSON.stringify({ number, ...rev }));
+  await tx.auditLog.create({ data: {
+    actorId: user.id, entity: 'rfiRevision', entityId: String(after.id), action,
+    ...(before && { oldValue: snapshot(before) }), newValue: snapshot(after)
+  } });
+}
+
+async function insertDraftSegments(tx, revision) {
+  const { id: revisionId, packageId, layerId, requestedRanges } = revision;
+  await tx.segment.createMany({ data: requestedRanges.map(range => ({
+    revisionId, packageId, layerId, ...range, state: 'DRAFT'
+  })) });
+}
+
+export function createDraft(prisma, user, pkg, input) {
+  return prisma.$transaction(async tx => {
+    const layer = await tx.layer.findUnique({ where: { id: input.layerId } });
+    if (!layer) throw new ApiError(404, 'NOT_FOUND', 'Layer not found.');
+    const number = await allocateNumber(tx, pkg, layer);
+    const rfi = await tx.rfi.create({ data: { number, packageId: pkg.id, layerId: layer.id, organisationId: user.organisationId } });
+    const revision = await tx.rfiRevision.create({ data: {
+      rfiId: rfi.id, packageId: pkg.id, layerId: layer.id, description: input.description, requestedRanges: input.requestedRanges
+    } });
+    await insertDraftSegments(tx, revision);
+    const result = await getRfi(tx, user, pkg.id, rfi.id);
+    await tx.auditLog.create({ data: { actorId: user.id, entity: 'rfi', entityId: String(rfi.id), action: 'CREATE', newValue: rfi } });
+    await audit(tx, user, number, 'CREATE', null, result.revisions[0]);
+    return result;
+  });
+}
+
+function stretch({ startM, endM }) {
+  return formatChainage(startM) + ' to ' + formatChainage(endM);
+}
+
+async function checkSubmission(tx, revision) {
+  const { packageId, layerId, requestedRanges } = revision;
+  // Serialize service checks for this package/layer. The exclusion constraint
+  // independently protects active segments for every database writer.
+  await tx.$queryRaw`SELECT "lastNo" FROM "RfiCounter"
+    WHERE "packageId" = ${packageId} AND "layerId" = ${layerId} FOR UPDATE`;
+  const layer = await tx.layer.findUniqueOrThrow({ where: { id: layerId } });
+  const bounds = { startM: { lt: requestedRanges.reduce((max, r) => Math.max(max, r.endM), 0) },
+    endM: { gt: requestedRanges.reduce((min, r) => Math.min(min, r.startM), 20000) } };
+  if (layer.position > 1) {
+    const lower = await tx.layer.findUniqueOrThrow({ where: { position: layer.position - 1 } });
+    const coverage = await tx.segment.findMany({ where: { packageId, layerId: lower.id, state: 'APPROVED', ...bounds },
+      select: { startM: true, endM: true } });
+    const missing = findGaps(requestedRanges, coverage);
+    if (missing.length) throw new ApiError(422, 'LAYER_NOT_APPROVED',
+      lower.name + ' not approved on ' + missing.map(stretch).join(', '), { layer: lower.name, missingRanges: missing });
+  }
+  const active = await tx.segment.findMany({ where: { packageId, layerId, revisionId: { not: revision.id },
+    state: { in: ['APPROVED', 'PENDING'] }, ...bounds },
+    select: { startM: true, endM: true, revision: { select: { rfi: { select: { number: true } } } } },
+    orderBy: { startM: 'asc' } });
+  for (const other of active) {
+    for (const range of requestedRanges) {
+      const overlap = { startM: Math.max(range.startM, other.startM), endM: Math.min(range.endM, other.endM) };
+      if (overlap.startM < overlap.endM) {
+        const number = other.revision.rfi.number;
+        throw new ApiError(409, 'RFI_OVERLAP', 'Overlap with ' + number + ' on ' + stretch(overlap), { number, range: overlap });
+      }
+    }
+  }
+}
+
+function revisionChanges(before, user, action, input) {
+  if (before.version !== input.expectedVersion) throw stateConflict(before, 'Revision has changed. Reload its current version.');
+  if (action === 'EDIT') {
+    if (before.status !== 'DRAFT') throw stateConflict(before, 'Only draft revisions can be edited.');
+    return { description: input.description, requestedRanges: input.requestedRanges };
+  }
+  let status;
+  try {
+    status = transitionStatus(before.status, transitions[action], user.role);
+  } catch (error) {
+    throw stateConflict(before, error.message);
+  }
+  const now = new Date();
+  if (action === 'SUBMIT') return { status, submittedAt: now };
+  if (action === 'SCHEDULE') {
+    const scheduledAt = input.scheduledAt ? new Date(input.scheduledAt) : now;
+    if (scheduledAt < before.submittedAt) throw new ApiError(422, 'INVALID_SCHEDULE', 'Schedule must be on or after submission.');
+    return { status, scheduledAt };
+  }
+  if (now < before.scheduledAt) throw new ApiError(422, 'INSPECTION_TOO_EARLY', 'The scheduled inspection time has not arrived.');
+  return { status, inspectedAt: now };
+}
+
+export function changeRevision(prisma, user, pkg, rfiId, revisionNo, action, input) {
+  return prisma.$transaction(async tx => {
+    const before = await tx.rfiRevision.findFirst({ where: { rfiId, revisionNo, rfi: scope(user, pkg.id) },
+      include: { segments } });
+    if (!before) throw new ApiError(404, 'NOT_FOUND', 'RFI revision not found.');
+    const changes = revisionChanges(before, user, action, input);
+    if (action === 'SUBMIT') await checkSubmission(tx, before);
+    const updated = await tx.rfiRevision.updateMany({ where: { id: before.id, version: input.expectedVersion, status: before.status },
+      data: { ...changes, version: { increment: 1 } } });
+    if (!updated.count) {
+      const current = await tx.rfiRevision.findUniqueOrThrow({ where: { id: before.id } });
+      throw stateConflict(current, 'Revision changed during this request. Reload its current state.');
+    }
+    if (action === 'EDIT' && changes.requestedRanges) {
+      await tx.segment.deleteMany({ where: { revisionId: before.id, state: 'DRAFT' } });
+      await insertDraftSegments(tx, { ...before, requestedRanges: changes.requestedRanges });
+    }
+    if (action === 'SUBMIT') {
+      await tx.segment.updateMany({ where: { revisionId: before.id, state: 'DRAFT' }, data: { state: 'PENDING' } });
+    }
+    const result = await getRfi(tx, user, pkg.id, rfiId);
+    await audit(tx, user, result.number, action, before, result.revisions.find(row => row.id === before.id));
+    return result;
+  });
+}

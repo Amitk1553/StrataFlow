@@ -1,6 +1,6 @@
 import { ApiError } from '../../middleware/errors.js';
 
-function scope(user, packageId) {
+export function scope(user, packageId) {
   return { packageId, package: { members: { some: { userId: user.id } } },
     ...(user.role === 'CONTRACTOR' && { organisationId: user.organisationId }) };
 }

@@ -18,3 +18,9 @@
 
 - Added pure JavaScript functions for chainage, interval arithmetic, inspection decisions and role-checked revision transitions.
 - Ran `docker compose run --build --rm tests`. All 54 tests passed, including 28 new unit tests. The tests cover multiple gaps, touching and overlapping ranges, unsorted and invalid input, the panel examples and every combination of known status, destination and role.
+
+## B4 RFI workflow — December 5, 2026
+
+- Added contractor draft creation, draft editing and submission, and engineer scheduling and inspection. Mutations check revision status and version and write audit snapshots with segment changes in the same transaction.
+- Submission checks the approved union on the layer immediately below, reports every gap and checks active segments across organisations. A database row lock coordinates submissions per package and layer. PostgreSQL also enforces the exclusion constraint.
+- Ran the full Compose suite against `strataflow_test`. All 58 tests passed. The API race produced one submitted revision and one 409 with the winning RFI number and intersection. The losing draft retained its original segments, version and audit history. Concurrent scheduling also produced one winner.

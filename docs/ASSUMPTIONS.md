@@ -21,3 +21,9 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 
 - Chainage text uses canonical km+mmm, from `0+000` through `20+000`, with exactly three metre digits. Whitespace and padded kilometres are invalid.
 - Union length is measured in metres. Set operations return sorted pieces and join touching ranges. An approval may cross the shared endpoint of two touching requests. A gap between requests must remain outside the approval.
+
+## B4 workflow
+
+- Mutations address a specific revision number and require its last observed version. A contractor can edit the description and requested ranges of a draft. The package and layer are fixed when its stable number is allocated.
+- Scheduling defaults to the current time. An explicit appointment must be on or after submission. The engineer may record the inspection once the scheduled time arrives, consistent with the database timestamp constraint.
+- A submission conflict exposes the conflicting number and intersection required by the assignment. List, detail and edit continue to enforce organisation isolation.
