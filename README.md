@@ -89,3 +89,23 @@ Bearer tokens expire after one hour. Set `JWT_SECRET` to a private random value 
 The app factory is in [backend/src/app.js](backend/src/app.js). Runtime configuration and shutdown are wired in [backend/src/server.js](backend/src/server.js). Vitest covers environment validation and Supertest exercises the Express app.
 
 See [assignment decisions](docs/ASSUMPTIONS.md) and [verified progress](docs/PROGRESS.md).
+
+## Dashboard and administration
+
+Open [Swagger UI](http://localhost:3000/api-docs/) for the complete HTTP API and response schemas, or download the [OpenAPI document](http://localhost:3000/api/v1/openapi.json). Log in through the login operation and paste the returned token into **Authorize**.
+
+Member engineers, project managers and admins can read `progress`, `strip`, `planned-actual` and `stuck` under `/api/v1/packages/:code/`. RFI history is available at `rfis/:id/history` under the same base path and uses the same visibility rules as detail.
+
+To replace a package's monthly plan, sign in as its project manager and send a CSV file as the request body. Each month in the file replaces that entire month. For example, save the following as `plan.csv`.
+
+```csv
+month,layer,km
+2026-12,GSB,1.250
+2026-12,WMM,0.500
+```
+
+```powershell
+Invoke-RestMethod -Method Put -Uri "$api/packages/PKG-2/plans" -Headers $headers -ContentType 'text/csv' -InFile plan.csv
+```
+
+The admin operations under `/api/v1/admin` manage package setup and membership, layer order and user accounts. The Swagger examples describe the required role and fields for each operation.

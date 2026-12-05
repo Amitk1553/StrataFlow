@@ -27,3 +27,11 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 - Mutations address a specific revision number and require its last observed version. A contractor can edit the description and requested ranges of a draft. The package and layer are fixed when its stable number is allocated.
 - Scheduling defaults to the current time. An explicit appointment must be on or after submission. The engineer may record the inspection once the scheduled time arrives, consistent with the database timestamp constraint.
 - A submission conflict exposes the conflicting number and intersection required by the assignment. List, detail and edit continue to enforce organisation isolation.
+
+## B6 dashboard and administration
+
+- Package-wide reports are available to member project managers, engineers and admins. Only member project managers replace plans. Contractors can read the history of RFIs belonging to their organisation.
+- Plan uploads use raw UTF-8 CSV with the header `month,layer,km`. Each included UTC month replaces that entire month for the package. Omitted layers in a replaced month have zero planned km. Other months retain their plans.
+- Monthly series show cumulative month-end targets and actual km through the earlier of month-end and the reporting instant. Future months have a null actual. Days behind counts completed 24-hour periods since the linear plan first reached today's actual metres. With zero progress the clock starts at the first positive plan month.
+- A strip piece carries all covering non-draft RFI ids so a click can show its history, even when a higher-precedence status sets its colour. Both stuck-work cutoffs are strict.
+- Admins provision 20 km packages, replace membership, create or update users and configure the six existing layer positions. Package codes and layer names are stable. Embankment and BC anchor the order. A new package includes its creator. Account lists and audit values omit passwords and hashes.

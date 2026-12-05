@@ -30,3 +30,10 @@
 - Implemented the engineer decision endpoint. A conditional PostgreSQL update checks the inspected status and expected version before replacing pending segments. The outcome, any follow-up revision and both audit snapshots commit together.
 - Ran the full Compose suite against PostgreSQL. All 61 tests passed. The panel test used a freshly seeded PKG-1 in an isolated test schema, checked the GSB gap, verified 0.3 km of approved WMM and the R1 range, and recorded one 200 and one 409 for simultaneous approvals. The additional 200 m counted once.
 - Verified full rejection, disjoint rejected ranges, R1 resubmission and a subsequent R2. A database constraint forced the final draft audit insert to fail. The rollback test verified that the prior version, pending segments, revision count and audit history survived intact, then retried successfully.
+
+## B6 progress and admin — December 6, 2026
+
+- Added package progress, strip pieces with RFI ids, monthly plan replacement by CSV, cumulative planned and actual km, days behind, stuck stretches, waiting inspections and scoped RFI history.
+- Added admin package provisioning and membership, layer ordering and user management with transactional auditing. Swagger UI documents all 26 application operations at `/api-docs/`.
+- Ran the full Compose suite against PostgreSQL. All 71 tests passed, including the panel test through the progress API, strict age boundaries, layer precedence, leap-month interpolation, CSV replacement and admin access checks.
+- Verified the live Swagger UI returned HTTP 200 and a project manager could read the six layers of PKG-1. GSB reported 0.8 km and WMM reported zero in the clean demo.

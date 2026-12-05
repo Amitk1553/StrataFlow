@@ -16,3 +16,15 @@ export async function getRfi(prisma, user, packageId, id) {
   if (!row) throw new ApiError(404, 'NOT_FOUND', 'RFI not found.');
   return row;
 }
+
+export function rfiHistory(prisma, user, packageId, id) {
+  return prisma.$transaction(async tx => {
+    const rfi = await getRfi(tx, user, packageId, id);
+    const events = await tx.auditLog.findMany({ where: { OR: [
+      { entity: 'rfi', entityId: String(id) },
+      { entity: 'rfiRevision', entityId: { in: rfi.revisions.map(row => String(row.id)) } },
+      ...rfi.revisions.map(row => ({ entity: 'segment', newValue: { path: ['revisionId'], equals: row.id } }))
+    ] }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    return { number: rfi.number, revisions: rfi.revisions, events };
+  }, { isolationLevel: 'RepeatableRead' });
+}

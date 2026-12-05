@@ -6,10 +6,14 @@ import helmet from 'helmet';
 import { ApiError, errorHandler } from './middleware/errors.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { packageRoutes } from './modules/rfis/routes.js';
+import { adminRoutes } from './modules/admin/routes.js';
+import swaggerUi from 'swagger-ui-express';
+import { openapi } from './config/openapi.js';
 
-export function createApp({ prisma, logger, corsOrigin, jwtSecret = randomBytes(32).toString('hex') }) {
+export function createApp({ prisma, logger, corsOrigin, jwtSecret = randomBytes(32).toString('hex'), clock = () => new Date() }) {
   const app = express();
   app.locals.logger = logger;
+  app.locals.clock = clock;
   app.use((req, res, next) => {
     const start = performance.now();
     req.id = randomUUID();
@@ -28,6 +32,9 @@ export function createApp({ prisma, logger, corsOrigin, jwtSecret = randomBytes(
   app.use(express.json());
   app.use('/api/v1/auth', authRoutes(prisma, jwtSecret));
   app.use('/api/v1/packages', packageRoutes(prisma, jwtSecret));
+  app.use('/api/v1/admin', adminRoutes(prisma, jwtSecret));
+  app.get('/api/v1/openapi.json', (_req, res) => res.json(openapi));
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
   app.get('/api/v1/health', async (_req, res) => {
     res.set('Cache-Control', 'no-store');

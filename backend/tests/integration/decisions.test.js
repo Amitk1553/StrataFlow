@@ -5,7 +5,6 @@ import pino from 'pino';
 import { testClient, migrateTestSchema } from '../test-client.js';
 import { seedDemo } from '../../prisma/seed.js';
 import { createApp } from '../../src/app.js';
-import { unionLength } from '../../src/domain/ranges.js';
 
 // Exercise the real PKG-1 seed while other suites read their own clean PKG-1.
 const schema = 'panel_' + randomUUID().replaceAll('-', '');
@@ -16,7 +15,6 @@ const base = '/api/v1/packages/PKG-1/rfis';
 const tokens = {};
 const layers = {};
 const range = (startM, endM) => ({ startM, endM });
-let packageId;
 let createdSchema = false;
 
 beforeAll(async () => {
@@ -30,7 +28,6 @@ beforeAll(async () => {
     tokens[name] = 'Bearer ' + body.data.token;
   }
   for (const layer of await prisma.layer.findMany()) layers[layer.name] = layer.id;
-  packageId = (await prisma.package.findUniqueOrThrow({ where: { code: 'PKG-1' } })).id;
 }, 30000);
 
 afterAll(async () => {
@@ -62,8 +59,8 @@ async function inspect(rfi, revisionNo = 0, version = 0) {
 }
 
 async function progressKm(layer) {
-  const approved = await prisma.segment.findMany({ where: { packageId, layerId: layers[layer], state: 'APPROVED' } });
-  return unionLength(approved) / 1000;
+  const { body } = await request(app).get('/api/v1/packages/PKG-1/progress').set('Authorization', tokens.engineer1).expect(200);
+  return body.data.find(row => row.layer === layer).kmDone;
 }
 
 function revisionLogs(id) {

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate, requireMembership, requireRoles } from '../../middleware/access.js';
 import { rfiControllers } from './controller.js';
 import { identity } from '../auth/service.js';
+import { addDashboardRoutes } from '../dashboard/routes.js';
 
 export function packageRoutes(prisma, secret) {
   const router = Router();
@@ -10,6 +11,8 @@ export function packageRoutes(prisma, secret) {
   const rfis = rfiControllers(prisma);
   router.get('/:code/rfis', rfis.list);
   router.get('/:code/rfis/:id', rfis.detail);
+  router.get('/:code/rfis/:id/history', rfis.history);
+  addDashboardRoutes(router, prisma);
   const contractor = requireRoles('CONTRACTOR');
   const engineer = requireRoles('ENGINEER');
   const revision = '/:code/rfis/:id/revisions/:revisionNo';
