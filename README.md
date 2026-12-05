@@ -1,6 +1,6 @@
 # StrataFlow
 
-StrataFlow tracks requests for inspection and road progress. Contractors can draft and submit RFIs. Engineers can schedule and record inspections.
+StrataFlow tracks requests for inspection and road progress. Contractors can draft and submit RFIs. Engineers can schedule inspections and approve or reject inspected stretches. Rejected stretches return to the contractor for correction.
 
 ## Run and check
 
@@ -72,8 +72,17 @@ All paths below start with `/api/v1/packages/:code/rfis`. Use the numeric RFI `i
 | POST | `/:id/revisions/:revisionNo/submit` | Contractor | `expectedVersion` |
 | POST | `/:id/revisions/:revisionNo/schedule` | Engineer | `expectedVersion`, optional ISO timestamp `scheduledAt` with time zone |
 | POST | `/:id/revisions/:revisionNo/inspect` | Engineer | `expectedVersion` |
+| POST | `/:id/revisions/:revisionNo/decision` | Engineer | `expectedVersion`, `approvedRanges`, and a `reason` whenever any work is rejected |
 
 For a draft covering 10+000 to 10+500, send `"requestedRanges": [{"startM":10000,"endM":10500}]`. Creation returns 201 and starts at version 0. Each successful edit or transition increases the version by one. Submit returns 422 with all missing stretches if the lower layer lacks approval, or 409 with the conflicting RFI number and overlapping interval if another RFI already holds part of the stretch. A stale version returns 409 with the current revision status and version.
+
+For an inspected revision at version 3, a partial decision can look like this.
+
+```json
+{"expectedVersion":3,"approvedRanges":[{"startM":10000,"endM":10300}],"reason":"Recompact the last 200 m."}
+```
+
+Approving the entire request closes the revision as `APPROVED`. An empty approval list rejects all work. For a partial or full rejection, the response includes the next draft revision under the same RFI number, containing every rejected stretch. The contractor can edit and submit that revision through the same workflow. Concurrent decisions return one success and one 409 carrying the committed status and version.
 
 Bearer tokens expire after one hour. Set `JWT_SECRET` to a private random value of at least 32 characters for stable logins across restarts. Local development generates a fresh signing key per process when the setting is absent. Production mode requires the setting. Ten failed login attempts from the same IP in 15 minutes trigger a 429 response.
 

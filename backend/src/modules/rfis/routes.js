@@ -18,6 +18,7 @@ export function packageRoutes(prisma, secret) {
   router.post(revision + '/submit', contractor, rfis.submit);
   router.post(revision + '/schedule', engineer, rfis.schedule);
   router.post(revision + '/inspect', engineer, rfis.inspect);
+  router.post(revision + '/decision', engineer, rfis.decide);
   router.get('/:code/members', requireRoles('ADMIN', 'PROJECT_MANAGER'), async (req, res) => {
     const data = await prisma.user.findMany({ where: { memberships: { some: { packageId: req.pkg.id } } },
       select: identity, orderBy: { email: 'asc' } });

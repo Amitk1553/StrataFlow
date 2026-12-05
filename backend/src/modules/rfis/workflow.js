@@ -1,5 +1,6 @@
 import { ApiError } from '../../middleware/errors.js';
 import { findGaps } from '../../domain/ranges.js';
+import { validatePartialApproval } from '../../domain/approval.js';
 import { formatChainage } from '../../domain/chainage.js';
 import { transitionStatus } from '../../domain/state-machine.js';
 import { allocateNumber } from './number.js';
@@ -82,7 +83,6 @@ async function checkSubmission(tx, revision) {
 }
 
 function revisionChanges(before, user, action, input) {
-  if (before.version !== input.expectedVersion) throw stateConflict(before, 'Revision has changed. Reload its current version.');
   if (action === 'EDIT') {
     if (before.status !== 'DRAFT') throw stateConflict(before, 'Only draft revisions can be edited.');
     return { description: input.description, requestedRanges: input.requestedRanges };
@@ -104,19 +104,59 @@ function revisionChanges(before, user, action, input) {
   return { status, inspectedAt: now };
 }
 
+async function updateVersion(tx, id, status, expectedVersion, changes) {
+  const updated = await tx.rfiRevision.updateMany({ where: { id, status, version: expectedVersion },
+    data: { ...changes, version: { increment: 1 } } });
+  if (!updated.count) {
+    const current = await tx.rfiRevision.findUniqueOrThrow({ where: { id } });
+    throw stateConflict(current, 'Revision changed during this request. Reload its current state.');
+  }
+}
+
+async function decide(tx, user, pkg, before, input) {
+  if (before.status !== 'INSPECTED') throw stateConflict(before, 'Only an inspected revision can receive a decision.');
+  let decision;
+  try {
+    decision = validatePartialApproval(before.requestedRanges, input.approvedRanges, input.reason);
+  } catch (error) {
+    throw new ApiError(422, 'INVALID_DECISION', error.message);
+  }
+  const decidedAt = new Date();
+  const status = transitionStatus(before.status, decision.status, user.role);
+  await updateVersion(tx, before.id, 'INSPECTED', input.expectedVersion, {
+    status, decidedAt, decisionReason: decision.decisionReason
+  });
+
+  const { rfiId, packageId, layerId, revisionNo } = before;
+  const segment = { revisionId: before.id, packageId, layerId };
+  await tx.segment.deleteMany({ where: { revisionId: before.id, state: 'PENDING' } });
+  await tx.segment.createMany({ data: [
+    ...decision.approvedRanges.map(range => ({ ...segment, ...range, state: 'APPROVED', approvedAt: decidedAt })),
+    ...decision.rejectedRanges.map(range => ({ ...segment, ...range, state: 'REJECTED' }))
+  ] });
+  if (decision.rejectedRanges.length) {
+    const draft = await tx.rfiRevision.create({ data: { rfiId, packageId, layerId, revisionNo: revisionNo + 1,
+      description: before.description, requestedRanges: decision.rejectedRanges } });
+    await insertDraftSegments(tx, draft);
+  }
+  const result = await getRfi(tx, user, pkg.id, rfiId);
+  await audit(tx, user, result.number, 'DECIDE', before, result.revisions.find(row => row.id === before.id));
+  if (decision.rejectedRanges.length) {
+    await audit(tx, user, result.number, 'CREATE', null, result.revisions.find(row => row.revisionNo === revisionNo + 1));
+  }
+  return result;
+}
+
 export function changeRevision(prisma, user, pkg, rfiId, revisionNo, action, input) {
   return prisma.$transaction(async tx => {
     const before = await tx.rfiRevision.findFirst({ where: { rfiId, revisionNo, rfi: scope(user, pkg.id) },
       include: { segments } });
     if (!before) throw new ApiError(404, 'NOT_FOUND', 'RFI revision not found.');
+    if (before.version !== input.expectedVersion) throw stateConflict(before, 'Revision has changed. Reload its current version.');
+    if (action === 'DECIDE') return decide(tx, user, pkg, before, input);
     const changes = revisionChanges(before, user, action, input);
     if (action === 'SUBMIT') await checkSubmission(tx, before);
-    const updated = await tx.rfiRevision.updateMany({ where: { id: before.id, version: input.expectedVersion, status: before.status },
-      data: { ...changes, version: { increment: 1 } } });
-    if (!updated.count) {
-      const current = await tx.rfiRevision.findUniqueOrThrow({ where: { id: before.id } });
-      throw stateConflict(current, 'Revision changed during this request. Reload its current state.');
-    }
+    await updateVersion(tx, before.id, before.status, input.expectedVersion, changes);
     if (action === 'EDIT' && changes.requestedRanges) {
       await tx.segment.deleteMany({ where: { revisionId: before.id, state: 'DRAFT' } });
       await insertDraftSegments(tx, { ...before, requestedRanges: changes.requestedRanges });

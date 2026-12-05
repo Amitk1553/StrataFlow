@@ -1,6 +1,6 @@
 import { listRfis, getRfi } from './service.js';
 import { createDraft, changeRevision } from './workflow.js';
-import { createBody, editBody, rfiId, revisionNo, scheduleBody, versionBody } from './validation.js';
+import { createBody, decisionBody, editBody, rfiId, revisionNo, scheduleBody, versionBody } from './validation.js';
 import { ApiError } from '../../middleware/errors.js';
 
 export function rfiControllers(prisma) {
@@ -25,6 +25,7 @@ export function rfiControllers(prisma) {
     submit: change('SUBMIT', versionBody),
     schedule: change('SCHEDULE', scheduleBody),
     inspect: change('INSPECT', versionBody),
+    decide: change('DECIDE', decisionBody),
     list: async (req, res) => res.json({ success: true, data: await listRfis(prisma, req.user, req.pkg.id) }),
     detail: async (req, res) => {
       const id = rfiId.safeParse(req.params.id);

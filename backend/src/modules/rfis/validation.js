@@ -19,3 +19,4 @@ export const versionBody = z.strictObject({ expectedVersion: z.int().min(0).max(
 export const editBody = versionBody.extend({ description: description.optional(), requestedRanges: requestedRanges.optional() })
   .refine(data => data.description !== undefined || data.requestedRanges !== undefined, 'Provide draft changes.');
 export const scheduleBody = versionBody.extend({ scheduledAt: z.iso.datetime({ offset: true }).optional() });
+export const decisionBody = versionBody.extend({ approvedRanges: z.array(range), reason: z.string().optional() });
