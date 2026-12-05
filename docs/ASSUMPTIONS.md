@@ -1,0 +1,11 @@
+# Assignment decisions
+
+The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requested setup. The PDF allows a choice of stack. AGENTS.md supplies the project-specific choices.
+
+- **Health.** Treat health as readiness. A successful SQL query returns HTTP 200. A failed query returns 503 so a running process with a broken database connection is visible.
+- **Local setup.** Use Node 24, PostgreSQL 16 and API port 3000 in Compose. The application and test databases run in separate containers. The Compose password is a public local-demo value. PostgreSQL is accessible only inside the Compose network.
+- **Open RFIs.** The PDF leaves “open” undefined. Follow AGENTS.md and begin blocking overlaps and checking lower-layer coverage at submission. Drafts may overlap.
+- **Concurrent actions.** The PDF covers all simultaneous engineer actions. The conditional approval update and panel test in AGENTS.md are one instance. Apply the same status and version check to scheduling and inspecting when implementing the workflow.
+- **Timing.** Use submission as the start of the 48-hour inspection clock. Use the even monthly spread in AGENTS.md for days behind. The PDF leaves both calculations open.
+- **Demo users and progress.** Read “one user per role” as a minimum, since the same instructions require two engineers. The 0.3 km in the panel scenario is WMM progress after the partial approval. Its starting value is zero.
+- **Variant and final delivery.** The assigned variant is unknown. Sample data at startup, the panel scenario, full README, recording and slides are final-submission requirements. This setup phase needs a reachable database and has no domain records.
