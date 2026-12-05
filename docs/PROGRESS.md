@@ -68,3 +68,9 @@
 - Added the interactive road strip with keyboard and pointer selection, a cumulative planned and actual chart by layer, days behind, stuck stretches, overdue inspections and monthly plan CSV upload.
 - Added admin screens for user creation and editing, package creation, membership changes and layer ordering. The screens use the existing authenticated API.
 - Built and ran Compose. All 77 backend tests and all ten Chrome tests passed. The new browser checks exercised strip drill-down, a gap with no RFIs, overdue work, account and membership changes, invalid layer ordering, CSV validation and month replacement with updated chart values and delay.
+
+## Email signup and local configuration
+
+- Added public email registration and linked it from sign-in. The existing JWT login accepts the newly registered credentials. New contractors start with a separate organisation and empty package list.
+- Configured the local Compose stack with a private signing key in the ignored root .env and added a shareable .env.example. Verified that the running API received the key.
+- All 78 backend tests and 11 Chrome tests passed, including concurrent duplicate signup, role and membership isolation, and the browser registration-to-login flow.

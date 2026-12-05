@@ -2,6 +2,10 @@
 
 ## Open the workspace
 
+For a personal account, open **Sign up** on the login page, enter an email and a password of at least eight characters, then sign in with the same credentials. Registration creates a contractor account with its own organisation. An administrator assigns package access under **User directory → Packages**.
+
+Docker Compose reads the root `.env`. On a new checkout, copy `.env.example` to `.env`, generate a private JWT signing key with the Node command in the template, and set `JWT_SECRET` to that value. The template lists the database connections, service ports, frontend/API settings, demo password and optional browser-test settings. Git ignores the private file.
+
 From the repository root, run `docker compose up --build --wait` and open [the frontend](http://localhost:3001). Sign in with any account in **Demo logins** below. For example, use `manager@demo.test` with the default local password `StrataFlow-Demo-Only`. The API and Swagger UI continue to use port 3000.
 
 The workspace shows assigned packages and role-specific navigation. Contractors see their organisation's RFIs, engineers see pending inspections, project managers see approved layer lengths, and admins see the user directory. Each view reads the Express API through Next.js. The backend token stays in an HTTP-only cookie.

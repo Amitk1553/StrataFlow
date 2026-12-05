@@ -52,6 +52,8 @@ op('get','/health','Database readiness','Executes a PostgreSQL query.',obj({stat
 op('post','/auth/login','Log in','Returns a one-hour JWT. Ten failed attempts per IP in fifteen minutes.',obj({token:string}),
   {body:obj({email:user.email,password}),publicApi:true,codes:[401,429]});
 const base = '/packages/{code}';
+op('post','/auth/register','Create an account','Creates an isolated contractor account with no package memberships. Passwords must fit within 72 UTF-8 bytes. Sign in using the same credentials.',
+  ref('User'),{body:obj({email:user.email,password:{...password,minLength:8}}),publicApi:true,created:true,codes:[409,429]});
 op('get','/auth/me','Current account','Returns the authenticated account and its current role.',ref('User'));
 const rfis = base + '/rfis';
 const detail = rfis + '/{id}';

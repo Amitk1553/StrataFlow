@@ -5,6 +5,14 @@ import { redirect } from 'next/navigation';
 import { apiRequest, cookieName } from '@/lib/backend';
 import { navigation } from '@/lib/navigation';
 
+export async function signUp(previousState, form) {
+  const email = String(form.get('email') ?? '').trim();
+  const password = String(form.get('password') ?? '');
+  const result = await apiRequest('/auth/register', { authenticated: false, body: { email, password } });
+  if (!result.data) return { message: result.message, email };
+  redirect('/login?registered=1');
+}
+
 export async function signIn(previousState, form) {
   const email = String(form.get('email') ?? '').trim();
   const password = String(form.get('password') ?? '');

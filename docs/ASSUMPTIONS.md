@@ -58,4 +58,9 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 
 ## F3 dashboard
 
+
 - The dashboard follows the API's package membership and role rules. Project managers, engineers and administrators can read it. Project managers upload plans. The chart displays one selected layer at a time and the days-behind table shows all layers together.
+
+## Email registration
+
+- Email is the sign-in identifier. Registration creates a contractor in a separate organisation and starts with zero package memberships. Administrators manage role, organisation and package assignments through the existing admin screens.

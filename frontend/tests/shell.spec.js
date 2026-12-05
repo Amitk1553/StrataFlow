@@ -1,4 +1,23 @@
 import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+test('a visitor can register and sign in with the same email and password', async ({ page }) => {
+  const email = randomUUID()+'@example.test';
+  const password = randomUUID();
+  await page.goto('/login');
+  await page.getByRole('link',{name:'Sign up'}).click();
+  await expect(page.getByRole('heading',{name:'Create account'})).toBeVisible();
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Create account'}).click();
+  await expect(page.getByText('Account created. Sign in with your email and password.')).toBeVisible();
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Assigned packages'})).toBeVisible();
+  await expect(page.getByText('No packages assigned.',{exact:false})).toBeVisible();
+  await expect(page.locator('.account')).toContainText(email);
+});
 
 async function login(page, account) {
   await page.goto('/login');

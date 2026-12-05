@@ -49,6 +49,26 @@ it('requires a valid login, package membership and a permitted role', async () =
   }
 });
 
+it('registers an isolated contractor and signs in with the same credentials', async () => {
+  const register = data => request(app).post('/api/v1/auth/register').send(data);
+  const input = { email: 'Independent@demo.test', password: 'My-field-password' };
+  await register({...input,role:'ADMIN'}).expect(400);
+  await register({...input,organisationId:1}).expect(400);
+  await register({...input,password:'short'}).expect(400);
+  const before = await prisma.organisation.count();
+  const results = await Promise.all([register(input),register({...input,email:input.email.toLowerCase()})]);
+  expect(results.map(r => r.status).sort()).toEqual([201,409]);
+  expect(await prisma.organisation.count()).toBe(before+1);
+  const user = results.find(r => r.status === 201).body.data;
+  expect(user).toMatchObject({email:'independent@demo.test',role:'CONTRACTOR'});
+  expect(user).not.toHaveProperty('passwordHash');
+  const signed = await login('independent',input.password).expect(200);
+  const auth = {Authorization:'Bearer '+signed.body.data.token};
+  expect((await request(app).get('/api/v1/auth/me').set(auth).expect(200)).body.data).toEqual(user);
+  expect((await request(app).get('/api/v1/packages').set(auth).expect(200)).body.data).toEqual([]);
+  await request(app).get(path).set(auth).expect(404);
+});
+
 it('rejects extra identity fields, incorrect passwords and repeated failed logins', async () => {
   await request(app).post('/api/v1/auth/login').send({
     email: 'alpha@demo.test', password: 'Fixture-login-42', role: 'ADMIN'

@@ -7,6 +7,22 @@ const dummyHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
 const issuer = 'strataflow-api';
 export const identity = { id: true, email: true, role: true, organisationId: true };
 
+export async function register(prisma, { email, password }) {
+  const passwordHash = await bcrypt.hash(password, 12);
+  try {
+    return await prisma.$transaction(async tx => {
+      const user = await tx.user.create({ select: identity, data: { email, passwordHash, role: 'CONTRACTOR',
+        organisation: { create: { name: 'Independent contractor ' + randomBytes(10).toString('hex') } } } });
+      await tx.auditLog.create({ data: { actorId: user.id, entity: 'user', entityId: String(user.id),
+        action: 'REGISTER', newValue: user } });
+      return user;
+    });
+  } catch (err) {
+    if (err.code === 'P2002') throw new ApiError(409, 'ACCOUNT_EXISTS', 'An account with that email already exists. Sign in to continue.');
+    throw err;
+  }
+}
+
 export async function login(prisma, secret, { email, password }) {
   const user = await prisma.user.findUnique({ where: { email } });
   const matches = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);

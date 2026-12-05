@@ -220,7 +220,7 @@ it('serves Swagger UI, bearer authentication and the documented operations', asy
   const base = '/packages/{code}';
   const rev = base + '/rfis/{id}/revisions/{revisionNo}';
   const expected = [
-    'get /health','post /auth/login','get /auth/me','get /packages','get '+base+'/layers','get '+base+'/weekly.pdf','get '+base+'/strip.png',
+    'get /health','post /auth/login','post /auth/register','get /auth/me','get /packages','get '+base+'/layers','get '+base+'/weekly.pdf','get '+base+'/strip.png',
     'get '+base+'/members','get '+base+'/rfis','post '+base+'/rfis',
     'get '+base+'/rfis/{id}','get '+base+'/rfis/{id}/history','patch '+rev,
     ...['submit','schedule','inspect','decision'].map(action => 'post '+rev+'/'+action),
