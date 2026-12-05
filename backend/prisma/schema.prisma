@@ -6,3 +6,158 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum Role {
+  ADMIN
+  CONTRACTOR
+  ENGINEER
+  PROJECT_MANAGER
+}
+
+enum RevisionStatus {
+  DRAFT
+  SUBMITTED
+  SCHEDULED
+  INSPECTED
+  APPROVED
+  REJECTED
+  PARTLY_APPROVED
+}
+
+enum SegmentState {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Organisation {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[]
+  rfis  Rfi[]
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  passwordHash   String
+  role           Role
+  organisationId Int?
+  organisation   Organisation?   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  memberships    PackageMember[]
+  auditLogs      AuditLog[]
+}
+
+model Package {
+  id       Int             @id @default(autoincrement())
+  code     String          @unique
+  lengthM  Int             @default(20000)
+  members  PackageMember[]
+  rfis     Rfi[]
+  plans    MonthlyPlan[]
+  counters RfiCounter[]
+}
+
+model PackageMember {
+  packageId Int
+  userId    Int
+  package   Package @relation(fields: [packageId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@id([packageId, userId])
+}
+
+model Layer {
+  id       Int           @id @default(autoincrement())
+  name     String        @unique
+  position Int           @unique
+  rfis     Rfi[]
+  plans    MonthlyPlan[]
+  counters RfiCounter[]
+}
+
+model RfiCounter {
+  packageId Int
+  layerId   Int
+  lastNo    Int
+  package   Package @relation(fields: [packageId], references: [id])
+  layer     Layer   @relation(fields: [layerId], references: [id])
+
+  @@id([packageId, layerId])
+}
+
+model Rfi {
+  id             Int           @id @default(autoincrement())
+  number         String        @unique
+  packageId      Int
+  layerId        Int
+  organisationId Int
+  package        Package       @relation(fields: [packageId], references: [id])
+  layer          Layer         @relation(fields: [layerId], references: [id])
+  organisation   Organisation  @relation(fields: [organisationId], references: [id])
+  revisions      RfiRevision[]
+
+  @@unique([id, packageId, layerId])
+  @@index([packageId, organisationId])
+}
+
+model RfiRevision {
+  id              Int            @id @default(autoincrement())
+  rfiId           Int
+  packageId       Int
+  layerId         Int
+  revisionNo      Int            @default(0)
+  version         Int            @default(0)
+  status          RevisionStatus @default(DRAFT)
+  requestedRanges Json
+  description     String
+  submittedAt     DateTime?      @db.Timestamptz(3)
+  scheduledAt     DateTime?      @db.Timestamptz(3)
+  inspectedAt     DateTime?      @db.Timestamptz(3)
+  decidedAt       DateTime?      @db.Timestamptz(3)
+  decisionReason  String?
+  rfi             Rfi            @relation(fields: [rfiId, packageId, layerId], references: [id, packageId, layerId])
+  segments        Segment[]
+
+  @@unique([rfiId, revisionNo])
+  @@unique([id, packageId, layerId])
+}
+
+model Segment {
+  id         Int          @id @default(autoincrement())
+  revisionId Int
+  packageId  Int
+  layerId    Int
+  startM     Int
+  endM       Int
+  state      SegmentState
+  approvedAt DateTime?    @db.Timestamptz(3)
+  revision   RfiRevision  @relation(fields: [revisionId, packageId, layerId], references: [id, packageId, layerId])
+
+  @@index([revisionId])
+}
+
+model MonthlyPlan {
+  id        Int      @id @default(autoincrement())
+  packageId Int
+  layerId   Int
+  month     DateTime @db.Date
+  plannedKm Decimal  @db.Decimal(6, 3)
+  package   Package  @relation(fields: [packageId], references: [id])
+  layer     Layer    @relation(fields: [layerId], references: [id])
+
+  @@unique([packageId, layerId, month])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actorId   Int
+  entity    String
+  entityId  String
+  action    String
+  oldValue  Json?
+  newValue  Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  actor     User     @relation(fields: [actorId], references: [id])
+}

@@ -10,7 +10,10 @@ const settings = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_URL: databaseUrl,
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
-  CORS_ORIGIN: z.url({ protocol: /^https?$/ }).optional()
+  CORS_ORIGIN: z.url({ protocol: /^https?$/ }).optional(),
+  JWT_SECRET: z.string().min(32).optional()
+}).refine(env => env.NODE_ENV !== 'production' || Boolean(env.JWT_SECRET), {
+  path: ['JWT_SECRET'], message: 'Production requires a signing secret.'
 });
 
 export function readEnv(source) {

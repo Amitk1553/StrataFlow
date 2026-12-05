@@ -9,3 +9,10 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 - **Timing.** Use submission as the start of the 48-hour inspection clock. Use the even monthly spread in AGENTS.md for days behind. The PDF leaves both calculations open.
 - **Demo users and progress.** Read “one user per role” as a minimum, since the same instructions require two engineers. The 0.3 km in the panel scenario is WMM progress after the partial approval. Its starting value is zero.
 - **Variant and final delivery.** The assigned variant is unknown. Sample data at startup, the panel scenario, full README, recording and slides are final-submission requirements. This setup phase needs a reachable database and has no domain records.
+
+## Schema and access
+
+- Package and layer IDs on revisions let PostgreSQL check that every segment has the same package and layer as its parent RFI. Monthly plans use the first day of a UTC month. RFI numbers have a separate atomic counter for each package and layer.
+- All four roles need membership to read a package. Only member admins and project managers can read its roster. Contractors in the same organisation share RFI visibility. Out-of-scope reads use 404 so the response does not disclose whether another organisation's record exists.
+- Demo records represent snapshots. Their inspection milestones are relative to the first seed run. An audit marker and transaction lock make repeat runs preserve subsequent edits and the original timestamps.
+- The local API generates a random signing key at startup unless JWT_SECRET is configured. Tokens expire after one hour. Production requires an explicit key.

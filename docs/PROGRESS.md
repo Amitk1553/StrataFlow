@@ -6,3 +6,10 @@
 - Ran `docker compose up --build --wait`. Both the API and database became healthy. A host request to `/api/v1/health` returned HTTP 200 with `database: connected`. Its request ID matched the API log entry.
 - Ran `docker compose run --build --rm tests`. All 11 tests passed, including the connection to the separate PostgreSQL test database, the HTTP 503 outage response, malformed JSON and unknown routes.
 - npm audit reports four high-severity package findings in the Prisma CLI dependency tree. Its suggested major upgrade conflicts with the Prisma 6 requirement.
+
+## Schema, demo data and access — December 5, 2026
+
+- Added the Prisma models, two PostgreSQL migrations, atomic RFI numbering, active-range exclusion constraint and append-only audit trigger. Compose applies migrations and seeds both packages before serving requests.
+- Added bcrypt login, one-hour JWTs, login rate limiting and server-side role, membership and organisation checks for package reads.
+- Applied both migrations to the separate test database and ran all 26 tests successfully. Database tests covered invalid metre ranges, mismatched parent scope, duplicate revisions, concurrent overlap, audit immutability and repeat seeding. API tests covered scoped lists and details, roles, membership, invalid credentials and login throttling.
+- Verified the running API with both contractor accounts. Each saw three distinct RFIs in PKG-2. Alpha received HTTP 404 for a Beta RFI. Prisma reported the demo schema up to date.

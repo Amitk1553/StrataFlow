@@ -6,7 +6,7 @@ import { createApp } from './app.js';
 const env = readEnv(process.env);
 const logger = pino({ level: env.LOG_LEVEL });
 const prisma = new PrismaClient({ datasourceUrl: env.DATABASE_URL });
-const app = createApp({ prisma, logger, corsOrigin: env.CORS_ORIGIN });
+const app = createApp({ prisma, logger, corsOrigin: env.CORS_ORIGIN, jwtSecret: env.JWT_SECRET });
 const server = app.listen(env.PORT, () => logger.info({ port: env.PORT }, 'API listening'));
 
 function shutdown() {

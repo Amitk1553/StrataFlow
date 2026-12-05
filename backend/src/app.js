@@ -1,11 +1,13 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { ApiError, errorHandler } from './middleware/errors.js';
+import { authRoutes } from './modules/auth/routes.js';
+import { packageRoutes } from './modules/rfis/routes.js';
 
-export function createApp({ prisma, logger, corsOrigin }) {
+export function createApp({ prisma, logger, corsOrigin, jwtSecret = randomBytes(32).toString('hex') }) {
   const app = express();
   app.locals.logger = logger;
   app.use((req, res, next) => {
@@ -24,6 +26,8 @@ export function createApp({ prisma, logger, corsOrigin }) {
   app.use(helmet());
   app.use(cors({ origin: corsOrigin ?? false }));
   app.use(express.json());
+  app.use('/api/v1/auth', authRoutes(prisma, jwtSecret));
+  app.use('/api/v1/packages', packageRoutes(prisma, jwtSecret));
 
   app.get('/api/v1/health', async (_req, res) => {
     res.set('Cache-Control', 'no-store');
