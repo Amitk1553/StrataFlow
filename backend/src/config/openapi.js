@@ -19,9 +19,9 @@ const layer = { layerId: int, layer: string };
 const pkg = { id: int, code: string, lengthM: int };
 const schemas = {
   Range: range, User: obj({ id: int, ...user }), Layer: obj({ id: int, name: string, position: int }),
-  Package: obj(pkg), RfiSummary: obj({ ...rfi, revisions: list(obj(revision)) }),
+  Package: obj(pkg), RfiSummary: obj({ ...rfi, revisions: list(obj({ ...revision, displayNumber: string })) }),
   Segment: obj({ ...range.properties, id: int, packageId: int, layerId: int, revisionId: int, state: string, approvedAt: nullable(time) }),
-  Revision: obj({ ...draft, ...revision, id: int, version: int, rfiId: int, packageId: int, layerId: int,
+  Revision: obj({ ...draft, ...revision, displayNumber: string, id: int, version: int, rfiId: int, packageId: int, layerId: int,
     submittedAt: nullable(time), scheduledAt: nullable(time), inspectedAt: nullable(time), decidedAt: nullable(time),
     decisionReason: nullable(string), segments: list(ref('Segment')) }),
   Rfi: obj({ ...rfi, revisions: list(ref('Revision')) }),
@@ -56,6 +56,8 @@ const rfis = base + '/rfis';
 const detail = rfis + '/{id}';
 const rev = detail + '/revisions/{revisionNo}';
 const member = { codes:[403,404] };
+op('get','/packages','My packages','Lists the authenticated user’s current memberships.',list(ref('Package')));
+op('get',base+'/layers','Package layer catalogue','All package members. Layer ids are in construction order.',list(ref('Layer')),{codes:[404]});
 op('get',rfis,'List RFIs','Package members. Contractor reads are scoped to their organisation.',list(ref('RfiSummary')),{codes:[404]});
 op('get',detail,'RFI detail','Returns all revisions and segments in caller scope.',ref('Rfi'),{codes:[400,404]});
 op('get',detail+'/history','RFI history','Scoped revisions and chronological audit events.',
@@ -74,6 +76,19 @@ for (const [action,description,body] of [
 op('get',base+'/members','Package roster','Member admins and project managers.',list(ref('User')),member);
 const staff = 'Member admins, managers and engineers. ';
 op('get',base+'/progress','Layer progress',staff+'Union length of approved segments in km.',list(obj({...layer,kmDone:num})),member);
+const dateParameter = (name, description) => ({ in: 'query', name, description, schema: { type: 'string', format: 'date' } });
+paths[base+'/progress'].get.parameters.push(dateParameter('asOf','Inclusive UTC day, through today. Defaults to now.'));
+paths[base+'/progress'].get.responses[400] = { description: 'Invalid date', content: json(ref('Error')) };
+for (const [suffix, mime, summary] of [
+  ['weekly.pdf','application/pdf','Download weekly new and cumulative km by layer'],
+  ['strip.png','image/png','Download the labelled road strip']
+]) {
+  const path = base+'/'+suffix;
+  op('get',path,summary,staff,{},member);
+  paths[path].get.responses[200].content = { [mime]: { schema: { type: 'string', format: 'binary' } } };
+}
+paths[base+'/weekly.pdf'].get.parameters.push(dateParameter('weekOf','Any day in the UTC Monday–Sunday week; defaults to the current week.'));
+paths[base+'/weekly.pdf'].get.responses[400] = { description: 'Invalid date', content: json(ref('Error')) };
 op('get',base+'/strip','Road strip',staff+'Sorted pieces cover the full package; rfiIds list all covering non-draft records.',
   list(obj({...layer,pieces:list(obj({...range.properties,status:string,rfiIds:ids}))})),member);
 op('get',base+'/planned-actual','Planned against actual',staff+'Monthly cumulative targets, actuals by approval date, and whole days behind the evenly distributed UTC plan.',

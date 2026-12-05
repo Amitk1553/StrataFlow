@@ -48,7 +48,7 @@ export async function seedDemo(prisma, password) {
     async function fixture(pkg, layer, owner, status, ranges, daysAgo, approved = []) {
       const contractor = users.find(user => user.organisationId === owner.id);
       const engineer = users.find(user => user.role === 'ENGINEER');
-      const number = await allocateNumber(tx, pkg, layer);
+      const number = await allocateNumber(tx, pkg, layer, contractor.id);
       const rfi = await create('rfi', { number, packageId: pkg.id, layerId: layer.id, organisationId: owner.id }, contractor.id);
       const version = steps.includes(status) ? steps.indexOf(status) : 4;
       const at = step => version >= step ? new Date(now - daysAgo * 86400000 + step * 60000) : null;

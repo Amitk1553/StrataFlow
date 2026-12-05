@@ -33,7 +33,7 @@ export function createDraft(prisma, user, pkg, input) {
   return prisma.$transaction(async tx => {
     const layer = await tx.layer.findUnique({ where: { id: input.layerId } });
     if (!layer) throw new ApiError(404, 'NOT_FOUND', 'Layer not found.');
-    const number = await allocateNumber(tx, pkg, layer);
+    const number = await allocateNumber(tx, pkg, layer, user.id);
     const rfi = await tx.rfi.create({ data: { number, packageId: pkg.id, layerId: layer.id, organisationId: user.organisationId } });
     const revision = await tx.rfiRevision.create({ data: {
       rfiId: rfi.id, packageId: pkg.id, layerId: layer.id, description: input.description, requestedRanges: input.requestedRanges
@@ -52,6 +52,7 @@ function stretch({ startM, endM }) {
 
 async function checkSubmission(tx, revision) {
   const { packageId, layerId, requestedRanges } = revision;
+  await tx.$executeRaw`LOCK TABLE "Layer" IN SHARE MODE`;
   // Serialize service checks for this package/layer. The exclusion constraint
   // independently protects active segments for every database writer.
   await tx.$queryRaw`SELECT "lastNo" FROM "RfiCounter"

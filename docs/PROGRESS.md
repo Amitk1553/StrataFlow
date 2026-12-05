@@ -37,3 +37,10 @@
 - Added admin package provisioning and membership, layer ordering and user management with transactional auditing. Swagger UI documents all 26 application operations at `/api-docs/`.
 - Ran the full Compose suite against PostgreSQL. All 71 tests passed, including the panel test through the progress API, strict age boundaries, layer precedence, leap-month interpolation, CSV replacement and admin access checks.
 - Verified the live Swagger UI returned HTTP 200 and a project manager could read the six layers of PKG-1. GSB reported 0.8 km and WMM reported zero in the clean demo.
+
+## B7 backend review — December 6, 2026
+
+- Reviewed Assignment 4 on pages 7–8. The [requirement table and route security review](BACKEND_REVIEW.md) identify the proving tests, browser-only acceptance work and pending variant selection.
+- Completed historical progress, on-demand weekly PDF and PNG strip export. Added non-admin package/layer discovery, revision display numbers and counter audit records. Protected existing lower-layer coverage during reordering and invalidated old sessions after account updates.
+- Ran the final build from an absent PostgreSQL volume in an isolated Compose project on port 3088. All four migrations applied, the seed loaded and the services became healthy. Parsed a weekly PDF, decoded a strip PNG, and verified both package memberships and the PKG-1 baseline.
+- Ran all 74 tests against PostgreSQL. Route checks cover all 30 documented operations, including role and membership boundaries, and anonymous access. Simultaneous scheduling, inspection and decision tests exercise separate engineer identities. The panel produced 0.3 km and a single winning approval. npm audit reported zero known vulnerabilities after updating the two Prisma CLI subdependencies.

@@ -80,6 +80,8 @@ it('runs the full PKG-1 panel scenario and counts concurrent approvals once', as
   }).expect(200);
   expect(body.data.number).toBe(first.number);
   const [original, rework] = body.data.revisions;
+  expect(original.displayNumber).toBe(first.number);
+  expect(rework.displayNumber).toBe(first.number + '/R1');
   expect(original).toMatchObject({ status: 'PARTLY_APPROVED', version: 4, decisionReason: 'Recompact the last 200 m.',
     segments: [
       { ...range(10000, 10300), state: 'APPROVED', approvedAt: original.decidedAt },

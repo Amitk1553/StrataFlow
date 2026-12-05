@@ -14,7 +14,7 @@ export function dashboard(prisma, pkg, report, now) {
       const work = groups.get(layer.id);
       const summary = { layerId: layer.id, layer: layer.name };
       switch (report) {
-        case 'progress': return { ...summary, kmDone: unionLength(work.filter(s => s.state === 'APPROVED')) / 1000 };
+        case 'progress': return { ...summary, kmDone: unionLength(work.filter(s => s.state === 'APPROVED' && s.approvedAt <= now)) / 1000 };
         case 'strip': return { ...summary, pieces: stripPieces(pkg.lengthM, work) };
         case 'planned-actual': return { ...summary, ...plannedActual(plans.filter(p => p.layerId === layer.id), work, now) };
         case 'stuck': {

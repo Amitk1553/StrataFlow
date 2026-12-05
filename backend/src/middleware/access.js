@@ -1,18 +1,19 @@
 import { ApiError } from './errors.js';
-import { identity, tokenUserId } from '../modules/auth/service.js';
+import { identity, tokenSession } from '../modules/auth/service.js';
 
 export function authenticate(prisma, secret) {
   return async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     const token = /^Bearer (\S+)$/i.exec(req.get('authorization') ?? '')?.[1];
-    let id;
+    let session;
     try {
-      id = tokenUserId(token, secret);
+      session = tokenSession(token, secret);
     } catch {
       throw new ApiError(401, 'UNAUTHENTICATED', 'A valid login is required.');
     }
-    req.user = await prisma.user.findUnique({ where: { id }, select: identity });
-    if (!req.user) throw new ApiError(401, 'UNAUTHENTICATED', 'A valid login is required.');
+    const user = await prisma.user.findUnique({ where: { id: session.id }, select: { ...identity, sessionVersion: true } });
+    if (!user || user.sessionVersion !== session.version) throw new ApiError(401, 'UNAUTHENTICATED', 'A new login is required.');
+    req.user = user;
     next();
   };
 }

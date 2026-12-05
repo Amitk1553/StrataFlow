@@ -35,3 +35,8 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 - Monthly series show cumulative month-end targets and actual km through the earlier of month-end and the reporting instant. Future months have a null actual. Days behind counts completed 24-hour periods since the linear plan first reached today's actual metres. With zero progress the clock starts at the first positive plan month.
 - A strip piece carries all covering non-draft RFI ids so a click can show its history, even when a higher-precedence status sets its colour. Both stuck-work cutoffs are strict.
 - Admins provision 20 km packages, replace membership, create or update users and configure the six existing layer positions. Package codes and layer names are stable. Embankment and BC anchor the order. A new package includes its creator. Account lists and audit values omit passwords and hashes.
+
+## B7 review
+
+- Historical reports include approvals through the end of the specified UTC day, capped at now. Weekly reports are downloadable on demand for a Monday–Sunday UTC week, with the current week reported through now.
+- Layer reordering must preserve approved predecessor coverage for existing pending and approved work. Account updates require a fresh login. Existing version-zero tokens remain valid until the first account change or token expiry.

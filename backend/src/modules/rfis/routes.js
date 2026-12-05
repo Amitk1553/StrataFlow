@@ -3,11 +3,15 @@ import { authenticate, requireMembership, requireRoles } from '../../middleware/
 import { rfiControllers } from './controller.js';
 import { identity } from '../auth/service.js';
 import { addDashboardRoutes } from '../dashboard/routes.js';
+import { listPackages } from '../admin/service.js';
 
 export function packageRoutes(prisma, secret) {
   const router = Router();
   router.use(authenticate(prisma, secret));
+  router.get('/', async (req, res) => res.json({ success: true, data: await listPackages(prisma, req.user) }));
   router.use('/:code', requireMembership(prisma));
+  router.get('/:code/layers', async (_req, res) => res.json({ success: true,
+    data: await prisma.layer.findMany({ orderBy: { position: 'asc' } }) }));
   const rfis = rfiControllers(prisma);
   router.get('/:code/rfis', rfis.list);
   router.get('/:code/rfis/:id', rfis.detail);

@@ -69,6 +69,8 @@ function history(id) {
 it('lists and reads a draft, reports every lower-layer gap, then edits, submits, schedules and inspects', async () => {
   const rfi = (await create('WMM', [range(9900, 11100)]).expect(201)).body.data;
   expect(rfi.number).toBe(code + '/WMM/0001');
+  const allocation = await prisma.auditLog.findFirstOrThrow({ where: { entity: 'rfiCounter', entityId: pkg.id + '/' + layers.WMM } });
+  expect(allocation).toMatchObject({ actorId: users.alpha.id, action: 'CREATE', oldValue: null, newValue: { lastNo: 1 } });
   const draft = rfi.revisions[0];
   expect(draft).toMatchObject({ revisionNo: 0, version: 0, status: 'DRAFT' });
   const detail = await request(app).get(base + '/' + rfi.id).set('Authorization', tokens.alpha).expect(200);
@@ -94,7 +96,10 @@ it('lists and reads a draft, reports every lower-layer gap, then edits, submits,
   await change(rfi, 'schedule', 2, 'engineer1', { scheduledAt: '2000-01-01T00:00:00Z' }).expect(422);
   const scheduled = await Promise.all(['engineer1', 'engineer2'].map(name => change(rfi, 'schedule', 2, name)));
   expect(scheduled.map(res => res.status).sort()).toEqual([200, 409]);
-  const inspected = (await change(rfi, 'inspect', 3, 'engineer1').expect(200)).body.data;
+  const inspections = await Promise.all(['engineer1', 'engineer2'].map(name => change(rfi, 'inspect', 3, name)));
+  expect(inspections.map(res => res.status).sort()).toEqual([200, 409]);
+  const winningIndex = inspections.findIndex(res => res.status === 200);
+  const inspected = inspections[winningIndex].body.data;
   expect(inspected.number).toBe(rfi.number);
   expect(inspected.revisions[0]).toMatchObject({ status: 'INSPECTED', version: 4, inspectedAt: expect.any(String),
     scheduledAt: expect.any(String), segments: [{ state: 'PENDING' }] });
@@ -103,7 +108,7 @@ it('lists and reads a draft, reports every lower-layer gap, then edits, submits,
   expect(logs[0].oldValue).toBeNull();
   for (let i = 1; i < logs.length; i++) expect(logs[i].oldValue).toEqual(logs[i - 1].newValue);
   expect(logs[2].actorId).toBe(users.alpha.id);
-  expect(logs[4].actorId).toBe(users.engineer1.id);
+  expect(logs[4].actorId).toBe([users.engineer1.id, users.engineer2.id][winningIndex]);
 });
 
 it('accepts only one simultaneous overlapping submission and identifies the winning RFI and intersection', async () => {

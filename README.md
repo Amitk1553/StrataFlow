@@ -109,3 +109,7 @@ Invoke-RestMethod -Method Put -Uri "$api/packages/PKG-2/plans" -Headers $headers
 ```
 
 The admin operations under `/api/v1/admin` manage package setup and membership, layer order and user accounts. The Swagger examples describe the required role and fields for each operation.
+
+Use `GET /api/v1/packages` to find the signed-in user's packages and `GET /api/v1/packages/:code/layers` to find layer IDs. Revision responses include a display number such as `PKG-1/GSB/0042/R1`.
+
+Member engineers, project managers and admins can request historical progress using `progress?asOf=YYYY-MM-DD`, download the current strip at `strip.png` and download a package report at `weekly.pdf?weekOf=YYYY-MM-DD` under the package path. The report lists newly approved and cumulative km for each layer. The date is optional and defaults to today in UTC. See the [B7 backend review](docs/BACKEND_REVIEW.md) for requirement coverage and route checks.
