@@ -52,6 +52,7 @@ op('get','/health','Database readiness','Executes a PostgreSQL query.',obj({stat
 op('post','/auth/login','Log in','Returns a one-hour JWT. Ten failed attempts per IP in fifteen minutes.',obj({token:string}),
   {body:obj({email:user.email,password}),publicApi:true,codes:[401,429]});
 const base = '/packages/{code}';
+op('get','/auth/me','Current account','Returns the authenticated account and its current role.',ref('User'));
 const rfis = base + '/rfis';
 const detail = rfis + '/{id}';
 const rev = detail + '/revisions/{revisionNo}';

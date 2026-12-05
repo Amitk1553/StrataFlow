@@ -50,3 +50,9 @@
 - Recorded the choice of curing time in AGENTS.md, README and the assumptions. Added the per-lower-layer rule table, upgrade migration and fresh seed defaults. Every submission and resubmission uses the workflow clock to check each segment's eligibility.
 - Ran the full PostgreSQL suite. All 77 tests passed, including the panel and three new integration cases for GSB, DBM and mixed approval times. Both configured waits were exercised one millisecond before, exactly at and one millisecond after the deadline.
 - Ran Compose against the existing demo database and queried the migrated configuration. GSB had 24 hours, DBM had 72 hours and every other layer had an effective wait of zero. The API health check confirmed PostgreSQL connectivity.
+
+## F1 shell and login — December 6, 2026
+
+- Added the JavaScript Next.js App Router frontend and a Compose service on localhost port 3001. Login uses the existing backend, with an HTTP-only session cookie and a current-account endpoint for role and identity.
+- Added protected navigation, package-scoped read-only views, sign-out, session restoration, and loading, empty and retryable error states.
+- Built the production frontend and ran all three services with `docker compose up --build --wait`. All 77 backend tests and all six Chrome browser tests passed. Browser tests exercised all four roles, package isolation, invalid credentials, session persistence, protected URLs, sign-out, empty inspections and recovery from an interrupted real request.

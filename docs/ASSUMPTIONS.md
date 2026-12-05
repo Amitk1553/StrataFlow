@@ -45,3 +45,8 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 
 - Waiting hours are global settings keyed by the lower layer's database ID. The migration installs defaults for existing layers, and a fresh seed installs them when creating the catalogue. Reseeding preserves configured values.
 - Curing uses elapsed hours from each approved segment's timestamp. The injected workflow clock supplies one instant for the submit check and the recorded submission. Equality at the deadline passes. If different stretches finish at different times, each blocked piece gets its own UTC deadline. A stretch without approval has no calculable deadline.
+
+## F1 shell and login
+
+- The browser opens the frontend on port 3001. Next.js calls the existing API over the internal Compose network and gets the current role from authenticated `GET /auth/me`. The localhost demo uses an HTTP-only, same-site cookie. Set `COOKIE_SECURE=true` when serving the frontend over HTTPS.
+- The shell gives each role one read-only destination alongside assigned packages. The engineer view includes submitted, scheduled and inspected revisions. F1 uses the existing demo data and login credentials.

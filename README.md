@@ -1,5 +1,13 @@
 # StrataFlow
 
+## Open the workspace
+
+From the repository root, run `docker compose up --build --wait` and open [the frontend](http://localhost:3001). Sign in with any account in **Demo logins** below. For example, use `manager@demo.test` with the default local password `StrataFlow-Demo-Only`. The API and Swagger UI continue to use port 3000.
+
+The workspace shows assigned packages and role-specific navigation. Contractors see their organisation's RFIs, engineers see pending inspections, project managers see approved layer lengths, and admins see the user directory. Each view reads the Express API through Next.js. The backend token stays in an HTTP-only cookie.
+
+To run the browser checks against the running, seeded Compose app, open a terminal in `frontend` and run `npm ci`, `npx playwright install chromium`, then `npm test`. On a machine with Google Chrome installed, set `$env:CHROME_CHANNEL='chrome'` in PowerShell to use that browser. If you set a custom demo password or frontend port, supply `DEMO_PASSWORD` and `FRONTEND_TEST_URL` to the tests.
+
 ## Selected variant A — curing time
 
 I chose Variant A for this submission. Rodic has not assigned me a variant.
@@ -33,7 +41,7 @@ docker compose logs --tail 10 api
 docker compose --profile test down
 ```
 
-The tests start their own PostgreSQL instance with the database `strataflow_test`. Normal startup starts only the API and its persistent database. The API binds to localhost. Set `$env:API_PORT` before starting Compose to choose another host port.
+The backend tests start their own PostgreSQL instance with the database `strataflow_test`. Normal startup starts the frontend, API and persistent database. The web services bind to localhost. Set `FRONTEND_PORT` or `API_PORT` before starting Compose to choose different host ports.
 
 ## Backend
 
