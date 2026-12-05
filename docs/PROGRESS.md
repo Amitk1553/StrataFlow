@@ -62,3 +62,9 @@
 - Added contractor draft creation, editing, submission and correction revisions. Engineers can schedule, inspect, approve in full, approve selected stretches or reject from the phone layout.
 - Both roles can open revision and audit history. Submission errors show chainage gaps, curing deadlines or the conflicting RFI. A stale decision shows the server's current state and a reload action.
 - Built the production frontend. All 77 backend tests and all eight Chrome browser tests passed against isolated PostgreSQL databases. The browser tests covered missing coverage, overlapping requests, conflicting decisions from two engineers, a 375-pixel engineer viewport, corrections through R2 and the final history.
+
+## F3 dashboard and administration
+
+- Added the interactive road strip with keyboard and pointer selection, a cumulative planned and actual chart by layer, days behind, stuck stretches, overdue inspections and monthly plan CSV upload.
+- Added admin screens for user creation and editing, package creation, membership changes and layer ordering. The screens use the existing authenticated API.
+- Built and ran Compose. All 77 backend tests and all ten Chrome tests passed. The new browser checks exercised strip drill-down, a gap with no RFIs, overdue work, account and membership changes, invalid layer ordering, CSV validation and month replacement with updated chart values and delay.

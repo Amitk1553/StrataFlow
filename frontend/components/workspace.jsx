@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Blocks, ClipboardList, FolderOpen, Gauge, LogOut, Map, Users } from 'lucide-react';
 import { Brand } from './brand';
 import { RfiWorkspace } from './rfi-workspace';
+import { Dashboard } from './dashboard';
+import { Administration } from './administration';
 import { Button } from './ui/button';
 import { navigation, roles } from '@/lib/navigation';
 import { readWorkspace, signOut } from '@/app/actions';
@@ -13,7 +15,7 @@ import { readWorkspace, signOut } from '@/app/actions';
 const icons = { packages: FolderOpen, rfis: ClipboardList, inspections: ClipboardList, progress: Gauge, users: Users };
 const descriptions = { packages: 'Road packages assigned to your account.', rfis: 'Inspection requests from your organisation.',
   inspections: 'Submitted, scheduled and inspected requests in your package.', progress: 'Approved road length by construction layer.',
-  users: 'Project accounts and their assigned roles.' };
+  users: 'Manage project accounts, package membership and road layer order.' };
 
 function useResource(user, section, code, enabled = true) {
   const router = useRouter();
@@ -30,28 +32,15 @@ function useResource(user, section, code, enabled = true) {
 function DataState({ query, empty, children }) {
   if (query.isPending) return <div className="state" role="status"><span className="spinner"/>Loading…</div>;
   if (query.isError) return <div className="state"><p role="alert">{query.error.message}</p><Button onClick={() => query.refetch()}>Try again</Button></div>;
-  if (!query.data.length) return <div className="state"><FolderOpen size={25}/><p>{empty}</p></div>;
+  if (Array.isArray(query.data) && !query.data.length) return <div className="state"><FolderOpen size={25}/><p>{empty}</p></div>;
   return children;
-}
-
-function DataTable({ headers, rows, empty }) {
-  if (!rows.length) return <div className="state"><ClipboardList size={25}/><p>{empty}</p></div>;
-  return <div className="table-scroll"><table><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead>
-    <tbody>{rows.map(({id,cells}) => <tr key={id}>{cells.map((cell,i) => <td key={headers[i]}>{cell}</td>)}</tr>)}</tbody></table></div>;
 }
 
 function Records({ user, section, code }) {
   const query = useResource(user, section, code);
-  let headers, rows = [];
-  if (section === 'users') {
-    headers = ['Email address','Role'];
-    rows = (query.data ?? []).map(row => ({id:row.id,cells:[row.email,roles[row.role]]}));
-  } else if (section === 'progress') {
-    headers = ['Layer','Approved length'];
-    rows = (query.data ?? []).map(row => ({id:row.layerId,cells:[row.layer,row.kmDone.toFixed(3)+' km']}));
-  } else return <RfiWorkspace user={user} code={code} list={query}/>;
-  const empty = 'No records to display.';
-  return <DataState query={query} empty={empty}><DataTable headers={headers} rows={rows} empty={empty}/></DataState>;
+  if (section === 'users') return <DataState query={query}><Administration data={query.data} refresh={query.refetch}/></DataState>;
+  if (section === 'progress') return <DataState query={query}><Dashboard data={query.data} code={code} role={user.role} refresh={query.refetch}/></DataState>;
+  return <RfiWorkspace user={user} code={code} list={query}/>;
 }
 
 function Shell({ user, section }) {

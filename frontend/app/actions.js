@@ -26,11 +26,36 @@ export async function readWorkspace(section, code) {
   if (!navigation(account.data.role).some(item => item.key === section)) {
     return { status: 403, message: 'Your role cannot open this section.' };
   }
-  if (section === 'users') return apiRequest('/admin/users');
+  if (section === 'users') return readGroup('/admin/', ['users','packages','layers','organisations']);
   if (section === 'packages') return apiRequest('/packages');
   if (typeof code !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(code)) return { status: 400, message: 'Select a package.' };
-  const resource = section === 'progress' ? 'progress' : 'rfis';
-  return apiRequest('/packages/' + encodeURIComponent(code) + '/' + resource);
+  const base = '/packages/' + code + '/';
+  if (section === 'progress') return readGroup(base, ['progress','strip','planned-actual','stuck','rfis']);
+  return apiRequest(base + 'rfis');
+}
+
+async function readGroup(base, names) {
+  const results = await Promise.all(names.map(name => apiRequest(base + name)));
+  const failure = results.find(result => !result.data);
+  return failure ?? {status:200, data:Object.fromEntries(names.map((name,i) => [name,results[i].data]))};
+}
+
+export async function uploadPlan(code, csv) {
+  if (typeof code !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(code) || typeof csv !== 'string' || Buffer.byteLength(csv) > 1048576)
+    return {status:400, message:'Select a package and a CSV up to 1 MiB.'};
+  return apiRequest('/packages/'+code+'/plans', {method:'PUT',csv:true,body:csv});
+}
+
+export async function administer(operation, target, body) {
+  if (operation === 'createUser') return apiRequest('/admin/users',{method:'POST',body});
+  if (operation === 'editUser' && Number.isSafeInteger(target) && target > 0) return apiRequest('/admin/users/'+target,{method:'PATCH',body});
+  if (operation === 'createPackage') return apiRequest('/admin/packages',{method:'POST',body});
+  if (operation === 'order') return apiRequest('/admin/layers/order',{method:'PUT',body});
+  if (typeof target === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(target)) {
+    if (operation === 'roster') return apiRequest('/packages/'+target+'/members');
+    if (operation === 'members') return apiRequest('/admin/packages/'+target+'/members',{method:'PUT',body});
+  }
+  return {status:400,message:'Invalid administration request.'};
 }
 
 export async function rfiRequest(code, operation, id, revision, body) {

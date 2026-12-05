@@ -38,6 +38,20 @@ nav a{display:flex;gap:12px;align-items:center;padding:12px;border-radius:6px;ma
 .state,.standalone-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px 16px;text-align:center;color:var(--sub)}.standalone-state{min-height:100svh}.spinner{width:21px;height:21px;border:2px solid #dce4d8;border-top-color:var(--forest);border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:760px){.login-layout{grid-template-columns:1fr;padding:16px}.login-pane{min-height:calc(100svh - 32px);padding:16px 12px}.login-main{padding:50px 0}.drawing{display:none}.workspace{grid-template-columns:1fr}.sidebar{padding:16px;gap:10px}.nav-label{display:none}.sidebar nav{display:flex;gap:8px;flex-wrap:wrap}.account{margin:0;padding:10px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.account p{margin:0}.account form{margin-left:auto}.content{padding:20px 16px}.content-title{margin:26px 0}.brand{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+.dashboard section{border-top:1px solid var(--line);padding:clamp(16px,3vw,32px);min-width:0}
+.dashboard h2{font-size:1.55rem;letter-spacing:-.03em;font-weight:650;margin:0 0 16px}
+.dashboard h3{font-size:1.08rem;font-weight:600;margin:16px 0 8px}
+.dashboard li{margin:4px 0}.dashboard ul{list-style:disc;padding-left:20px}
+.dashboard details summary{cursor:pointer;padding:10px 0;font-weight:600}
+.strip-scroll{overflow-x:auto}.strip-scroll svg{width:100%;min-width:560px}.strip-scroll text{font:13px 'IBM Plex Mono',monospace;fill:var(--ink)}
+.strip-scroll rect{cursor:pointer}.strip-scroll rect:focus-visible,.strip-scroll rect:hover{stroke:#172e2a;stroke-width:2}
+.strip-key,.admin-tabs{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}.strip-key span{display:inline-flex;align-items:center;gap:6px}.strip-key i{width:12px;height:12px;border-radius:2px}
+.strip-detail{margin-top:16px;background:#f1f4ec;border-radius:6px;padding:12px 16px}.strip-detail h3{margin:0}
+.dashboard label{display:grid;gap:6px;font-weight:600}.dashboard .action-row,.chart-layer{margin:16px 0}.dashboard select,.dashboard .field{max-width:480px}
+.dashboard input[type=file]{max-width:100%;font-weight:400}.dashboard input::file-selector-button,.layer-order button,.admin-tabs button{border:1px solid var(--line);border-radius:5px;padding:8px 12px;margin-right:6px}
+.admin-tabs button[aria-pressed=true]{background:var(--forest);color:white}.admin-tabs{margin-bottom:20px;gap:5px}
+.admin .workflow-form{margin:16px 0}.member-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:5px}
+.member-list label{display:block;overflow-wrap:anywhere;font-weight:400}.layer-order li{display:flex;align-items:center;gap:5px;padding:5px 0}.layer-order span{min-width:112px}.layer-order button:disabled{opacity:.45}.layer-order{margin-bottom:14px}
 .rfi-tools,.rfi-view{padding:16px 20px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .rfi-tools label,.workflow-form label{display:grid;gap:6px;font-weight:600}
 .rfi-tools select{width:fit-content}.rfi-view header{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0}

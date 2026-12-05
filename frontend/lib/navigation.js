@@ -4,7 +4,7 @@ const sections = {
   packages: { title: 'Assigned packages', roles: Object.keys(roles) },
   rfis: { title: 'My RFIs', roles: ['CONTRACTOR'] },
   inspections: { title: 'Inspections', roles: ['ENGINEER'] },
-  progress: { title: 'Layer progress', roles: ['PROJECT_MANAGER'] },
+  progress: { title: 'Layer progress', roles: ['PROJECT_MANAGER','ENGINEER','ADMIN'] },
   users: { title: 'User directory', roles: ['ADMIN'] }
 };
 

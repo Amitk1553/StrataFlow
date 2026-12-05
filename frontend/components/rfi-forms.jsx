@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Button } from './ui/button';
 
-function chainage(m) {
+export function chainage(m) {
   return Math.floor(m / 1000) + '+' + String(m % 1000).padStart(3, '0');
 }
 export function stretch(range) {

@@ -55,3 +55,7 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 
 - Engineers land on the inspection queue. The “All RFIs and history” option includes completed work and correction drafts in their package.
 - Entered inspection times use the browser's local time zone. Leaving the field empty schedules the inspection for the backend's current time.
+
+## F3 dashboard
+
+- The dashboard follows the API's package membership and role rules. Project managers, engineers and administrators can read it. Project managers upload plans. The chart displays one selected layer at a time and the days-behind table shows all layers together.

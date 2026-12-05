@@ -112,6 +112,10 @@ See [assignment decisions](docs/ASSUMPTIONS.md) and [verified progress](docs/PRO
 
 ## Dashboard and administration
 
+Open **Layer progress** as a manager, engineer or administrator and select a package. Click a coloured stretch to see its RFIs. Select a chart layer to compare cumulative planned and approved kilometres. The dashboard also lists days behind, stretches waiting for the next layer and overdue inspections. Use PKG-2 for the seeded plans and overdue work.
+
+Project managers can upload a plan CSV from this screen. Administrators can open **User directory** and switch between **Users**, **Packages** and **Layers** to manage accounts, package membership and layer order.
+
 Open [Swagger UI](http://localhost:3000/api-docs/) for the complete HTTP API and response schemas, or download the [OpenAPI document](http://localhost:3000/api/v1/openapi.json). Log in through the login operation and paste the returned token into **Authorize**.
 
 Member engineers, project managers and admins can read `progress`, `strip`, `planned-actual` and `stuck` under `/api/v1/packages/:code/`. RFI history is available at `rfis/:id/history` under the same base path and uses the same visibility rules as detail.
