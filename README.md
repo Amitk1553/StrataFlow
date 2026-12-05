@@ -6,13 +6,22 @@ For a personal account, open **Sign up** on the login page, enter an email and a
 
 Docker Compose reads the root `.env`. On a new checkout, copy `.env.example` to `.env`, generate a private JWT signing key with the Node command in the template, and set `JWT_SECRET` to that value. The template lists the database connections, service ports, frontend/API settings, demo password and optional browser-test settings. Git ignores the private file.
 
-From the repository root, run `docker compose up --build --wait` and open [the frontend](http://localhost:3001). Sign in with any account in **Demo logins** below. For example, use `manager@demo.test` with the default local password `StrataFlow-Demo-Only`. The API and Swagger UI continue to use port 3000.
+From the repository root, run `docker compose up --build --wait`. Open the login page and sign in with an account from **Demo logins** below. To see the dashboard, use `manager@demo.test` with the default local password `StrataFlow-Demo-Only`.
+
+| Service | Default local address | Purpose |
+| --- | --- | --- |
+| Frontend | [localhost:3001/login](http://localhost:3001/login) | Sign in and use the workspace |
+| API | [localhost:3000/api/v1/health](http://localhost:3000/api/v1/health) | Check the API and database connection |
+| Swagger UI | [localhost:3000/api-docs/](http://localhost:3000/api-docs/) | Browse the API endpoints |
+| PostgreSQL | `db:5432` inside Compose | Database for the app, with no published host port |
+
+To change a browser-facing port, edit `FRONTEND_PORT` or `API_PORT` in the root `.env` and rerun the startup command. Use the new host port in the corresponding localhost URLs below. Inside Compose, Next.js reaches Express at `http://api:3000/api/v1` by default.
 
 The workspace shows assigned packages and role-specific navigation. Contractors see their organisation's RFIs, engineers see pending inspections, project managers see approved layer lengths, and admins see the user directory. Each view reads the Express API through Next.js. The backend token stays in an HTTP-only cookie.
 
 Contractors can open **My RFIs** to create a draft, enter stretches such as `10+000` to `10+500`, save edits and submit. Engineers can open **Inspections** to schedule, inspect and record a decision. Partial approval and rejection create a correction draft under the same RFI number. Open **Revision and audit history** inside the RFI to see earlier stretches, decisions and actions.
 
-To run the browser checks against the running, seeded Compose app, open a terminal in `frontend` and run `npm ci`, `npx playwright install chromium`, then `npm test`. On a machine with Google Chrome installed, set `$env:CHROME_CHANNEL='chrome'` in PowerShell to use that browser. If you set a custom demo password or frontend port, supply `DEMO_PASSWORD` and `FRONTEND_TEST_URL` to the tests.
+To run the browser checks against the running, seeded Compose app, open a terminal in `frontend` and run `npm ci`, `npx playwright install chromium`, then `npm test`. On a machine with Google Chrome installed, set `$env:CHROME_CHANNEL='chrome'` in PowerShell to use that browser. For custom host ports, set `FRONTEND_TEST_URL` and `FRONTEND_TEST_API_URL` in the shell running the tests. Set `DEMO_PASSWORD` there too if you changed the demo password.
 
 The RFI browser tests create new packages and records. To keep them in a separate database, set `API_PORT=3092` and `FRONTEND_PORT=3093` and start `docker compose -p strataflow-f2-test up --build --wait`. Point `FRONTEND_TEST_URL` at `http://localhost:3093` and `FRONTEND_TEST_API_URL` at `http://localhost:3092/api/v1` for that test run.
 
@@ -49,13 +58,13 @@ docker compose logs --tail 10 api
 docker compose --profile test down
 ```
 
-The backend tests start their own PostgreSQL instance with the database `strataflow_test`. Normal startup starts the frontend, API and persistent database. The web services bind to localhost. Set `FRONTEND_PORT` or `API_PORT` before starting Compose to choose different host ports.
+The backend tests start their own PostgreSQL instance at `test-db:5432` inside Compose, with the database `strataflow_test`. Normal startup starts the frontend, API and persistent database.
 
 ## Backend
 
 Express 5 handles HTTP in plain JavaScript ES modules. Zod checks environment settings before the server listens. Pino writes JSON logs to stdout with a request ID, method, route, status and elapsed time. The response includes the same ID in `X-Request-Id`. The error middleware uses the common API envelope. Helmet sets security headers. Set `CORS_ORIGIN` in the API environment to allow a browser frontend on another origin.
 
-Prisma and its JavaScript client are pinned to 6.19.3. Compose applies migrations and seeds the demo in one transaction on first startup. Restarts preserve edits. Each RFI belongs to a package, layer and organisation. Revisions hold the requested ranges and status. Segments hold the metre intervals and their outcomes. PostgreSQL enforces the active-range exclusion constraint and protects the append-only audit log.
+Prisma and its JavaScript client are pinned to 6.19.3. On startup, the API container applies pending migrations, then runs the demo seed in its own transaction. Restarts preserve edits. Each RFI belongs to a package, layer and organisation. Revisions hold the requested ranges and status. Segments hold the metre intervals and their outcomes. PostgreSQL enforces the active-range exclusion constraint and protects the append-only audit log.
 
 ## Demo logins
 
@@ -133,7 +142,11 @@ month,layer,km
 ```
 
 ```powershell
-Invoke-RestMethod -Method Put -Uri "$api/packages/PKG-2/plans" -Headers $headers -ContentType 'text/csv' -InFile plan.csv
+$api = 'http://localhost:3000/api/v1'
+$managerBody = @{ email = 'manager@demo.test'; password = 'StrataFlow-Demo-Only' } | ConvertTo-Json
+$managerLogin = Invoke-RestMethod -Method Post -Uri "$api/auth/login" -ContentType 'application/json' -Body $managerBody
+$managerHeaders = @{ Authorization = "Bearer $($managerLogin.data.token)" }
+Invoke-RestMethod -Method Put -Uri "$api/packages/PKG-2/plans" -Headers $managerHeaders -ContentType 'text/csv' -InFile plan.csv
 ```
 
 The admin operations under `/api/v1/admin` manage package setup and membership, layer order and user accounts. The Swagger examples describe the required role and fields for each operation.
