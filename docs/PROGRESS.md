@@ -13,3 +13,8 @@
 - Added bcrypt login, one-hour JWTs, login rate limiting and server-side role, membership and organisation checks for package reads.
 - Applied both migrations to the separate test database and ran all 26 tests successfully. Database tests covered invalid metre ranges, mismatched parent scope, duplicate revisions, concurrent overlap, audit immutability and repeat seeding. API tests covered scoped lists and details, roles, membership, invalid credentials and login throttling.
 - Verified the running API with both contractor accounts. Each saw three distinct RFIs in PKG-2. Alpha received HTTP 404 for a Beta RFI. Prisma reported the demo schema up to date.
+
+## B3 domain logic — December 5, 2026
+
+- Added pure JavaScript functions for chainage, interval arithmetic, inspection decisions and role-checked revision transitions.
+- Ran `docker compose run --build --rm tests`. All 54 tests passed, including 28 new unit tests. The tests cover multiple gaps, touching and overlapping ranges, unsorted and invalid input, the panel examples and every combination of known status, destination and role.

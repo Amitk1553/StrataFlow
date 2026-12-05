@@ -16,3 +16,8 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 - All four roles need membership to read a package. Only member admins and project managers can read its roster. Contractors in the same organisation share RFI visibility. Out-of-scope reads use 404 so the response does not disclose whether another organisation's record exists.
 - Demo records represent snapshots. Their inspection milestones are relative to the first seed run. An audit marker and transaction lock make repeat runs preserve subsequent edits and the original timestamps.
 - The local API generates a random signing key at startup unless JWT_SECRET is configured. Tokens expire after one hour. Production requires an explicit key.
+
+## Domain logic
+
+- Chainage text uses canonical km+mmm, from `0+000` through `20+000`, with exactly three metre digits. Whitespace and padded kilometres are invalid.
+- Union length is measured in metres. Set operations return sorted pieces and join touching ranges. An approval may cross the shared endpoint of two touching requests. A gap between requests must remain outside the approval.
