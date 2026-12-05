@@ -20,10 +20,10 @@ Scope is Assignment 4, beginning halfway down page 7 and continuing through page
 | Stretch. Km done as of a past date | Done | [Historical progress test](../backend/tests/integration/dashboard-admin.test.js) checks the day before the seeded GSB approval and the approval date itself. |
 | Stretch. Weekly progress PDF per package | Done | [Export test](../backend/tests/integration/dashboard-admin.test.js) checks new and cumulative km, file type and response. A live download was opened with a PDF reader and checked for six named layers. |
 | Stretch. Strip PNG export | Done | [Export test](../backend/tests/integration/dashboard-admin.test.js) decodes the PNG, verifies its dimensions and checks the approved and gap colours and layer-label area. |
-| Variant A. Configurable curing times | Missing | Assignment pending. No implementation or test. |
-| Variant B. Revoke failed lab approvals, flag upper work and reduce progress | Missing | Assignment pending. No implementation or test. |
-| Variant C. Realigned chainage at 14+600 | Missing | Assignment pending. No implementation or test. |
-| Variant D. 100 m minimum with short-gap exception | Missing | Assignment pending. No implementation or test. |
+| Variant A. Configurable curing times | Done after B7 | Self-selected. [Curing integration tests](../backend/tests/integration/curing.test.js) cover both configured waits, exact boundaries, mixed approval times and uncovered stretches. |
+| Variant B. Revoke failed lab approvals, flag upper work and reduce progress | Outside selected scope | Variant A was chosen. |
+| Variant C. Realigned chainage at 14+600 | Outside selected scope | Variant A was chosen. |
+| Variant D. 100 m minimum with short-gap exception | Outside selected scope | Variant A was chosen. |
 | Panel. GSB gap, partial WMM, then two concurrent approvals | Partly | The complete [HTTP panel test](../backend/tests/integration/decisions.test.js) passes with two independently authenticated engineers. The literal two-browser walkthrough awaits the frontend. |
 
 ## Route security

@@ -44,6 +44,11 @@ export async function seedDemo(prisma, password) {
     }
     const ordered = [];
     for (const name of layers) ordered.push(await create('layer', { name, position: ordered.length + 1 }));
+    for (const [name, waitingHours] of [['GSB', 24], ['DBM', 72]]) {
+      const lowerLayerId = ordered.find(layer => layer.name === name).id;
+      const rule = await tx.curingRule.create({ data: { lowerLayerId, waitingHours } });
+      await audit('curingRule', rule, admin.id, String(lowerLayerId));
+    }
     const now = Date.now();
     async function fixture(pkg, layer, owner, status, ranges, daysAgo, approved = []) {
       const contractor = users.find(user => user.organisationId === owner.id);

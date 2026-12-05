@@ -8,7 +8,7 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 - **Concurrent actions.** The PDF covers all simultaneous engineer actions. The conditional approval update and panel test in AGENTS.md are one instance. Apply the same status and version check to scheduling and inspecting when implementing the workflow.
 - **Timing.** Use submission as the start of the 48-hour inspection clock. Use the even monthly spread in AGENTS.md for days behind. The PDF leaves both calculations open.
 - **Demo users and progress.** Read “one user per role” as a minimum, since the same instructions require two engineers. The 0.3 km in the panel scenario is WMM progress after the partial approval. Its starting value is zero.
-- **Variant and final delivery.** The assigned variant is unknown. Sample data at startup, the panel scenario, full README, recording and slides are final-submission requirements. This setup phase needs a reachable database and has no domain records.
+- **Variant and final delivery.** I chose Variant A (curing time). Rodic has not assigned me a variant. Sample data at startup, the panel scenario, full README, recording and slides are final-submission requirements.
 
 ## Schema and access
 
@@ -40,3 +40,8 @@ The assignment PDF, page 2 and Assignment 4 on pages 7–8, agrees with the requ
 
 - Historical reports include approvals through the end of the specified UTC day, capped at now. Weekly reports are downloadable on demand for a Monday–Sunday UTC week, with the current week reported through now.
 - Layer reordering must preserve approved predecessor coverage for existing pending and approved work. Account updates require a fresh login. Existing version-zero tokens remain valid until the first account change or token expiry.
+
+## Variant A
+
+- Waiting hours are global settings keyed by the lower layer's database ID. The migration installs defaults for existing layers, and a fresh seed installs them when creating the catalogue. Reseeding preserves configured values.
+- Curing uses elapsed hours from each approved segment's timestamp. The injected workflow clock supplies one instant for the submit check and the recorded submission. Equality at the deadline passes. If different stretches finish at different times, each blocked piece gets its own UTC deadline. A stretch without approval has no calculable deadline.

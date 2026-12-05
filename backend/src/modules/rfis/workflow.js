@@ -1,5 +1,6 @@
 import { ApiError } from '../../middleware/errors.js';
 import { findGaps } from '../../domain/ranges.js';
+import { curingRanges } from '../../domain/curing.js';
 import { validatePartialApproval } from '../../domain/approval.js';
 import { formatChainage } from '../../domain/chainage.js';
 import { transitionStatus } from '../../domain/state-machine.js';
@@ -50,7 +51,7 @@ function stretch({ startM, endM }) {
   return formatChainage(startM) + ' to ' + formatChainage(endM);
 }
 
-async function checkSubmission(tx, revision) {
+async function checkSubmission(tx, revision, now) {
   const { packageId, layerId, requestedRanges } = revision;
   await tx.$executeRaw`LOCK TABLE "Layer" IN SHARE MODE`;
   // Serialize service checks for this package/layer. The exclusion constraint
@@ -61,12 +62,21 @@ async function checkSubmission(tx, revision) {
   const bounds = { startM: { lt: requestedRanges.reduce((max, r) => Math.max(max, r.endM), 0) },
     endM: { gt: requestedRanges.reduce((min, r) => Math.min(min, r.startM), 20000) } };
   if (layer.position > 1) {
-    const lower = await tx.layer.findUniqueOrThrow({ where: { position: layer.position - 1 } });
+    const lower = await tx.layer.findUniqueOrThrow({ where: { position: layer.position - 1 }, include: { curingRule: true } });
     const coverage = await tx.segment.findMany({ where: { packageId, layerId: lower.id, state: 'APPROVED', ...bounds },
-      select: { startM: true, endM: true } });
+      select: { startM: true, endM: true, approvedAt: true } });
     const missing = findGaps(requestedRanges, coverage);
-    if (missing.length) throw new ApiError(422, 'LAYER_NOT_APPROVED',
-      lower.name + ' not approved on ' + missing.map(stretch).join(', '), { layer: lower.name, missingRanges: missing });
+    const curing = curingRanges(requestedRanges, coverage, lower.curingRule?.waitingHours ?? 0, now);
+    if (missing.length || curing.length) {
+      const messages = [];
+      const details = { layer: lower.name, missingRanges: missing };
+      if (missing.length) messages.push(lower.name + ' not approved on ' + missing.map(stretch).join(', '));
+      if (curing.length) {
+        details.curingRanges = curing;
+        for (const piece of curing) messages.push(lower.name + ' curing on ' + stretch(piece) + ' until ' + piece.eligibleAt);
+      }
+      throw new ApiError(422, missing.length ? 'LAYER_NOT_APPROVED' : 'CURING_INCOMPLETE', messages.join('. '), details);
+    }
   }
   const active = await tx.segment.findMany({ where: { packageId, layerId, revisionId: { not: revision.id },
     state: { in: ['APPROVED', 'PENDING'] }, ...bounds },
@@ -83,7 +93,7 @@ async function checkSubmission(tx, revision) {
   }
 }
 
-function revisionChanges(before, user, action, input) {
+function revisionChanges(before, user, action, input, now) {
   if (action === 'EDIT') {
     if (before.status !== 'DRAFT') throw stateConflict(before, 'Only draft revisions can be edited.');
     return { description: input.description, requestedRanges: input.requestedRanges };
@@ -94,7 +104,6 @@ function revisionChanges(before, user, action, input) {
   } catch (error) {
     throw stateConflict(before, error.message);
   }
-  const now = new Date();
   if (action === 'SUBMIT') return { status, submittedAt: now };
   if (action === 'SCHEDULE') {
     const scheduledAt = input.scheduledAt ? new Date(input.scheduledAt) : now;
@@ -114,7 +123,7 @@ async function updateVersion(tx, id, status, expectedVersion, changes) {
   }
 }
 
-async function decide(tx, user, pkg, before, input) {
+async function decide(tx, user, pkg, before, input, decidedAt) {
   if (before.status !== 'INSPECTED') throw stateConflict(before, 'Only an inspected revision can receive a decision.');
   let decision;
   try {
@@ -122,7 +131,6 @@ async function decide(tx, user, pkg, before, input) {
   } catch (error) {
     throw new ApiError(422, 'INVALID_DECISION', error.message);
   }
-  const decidedAt = new Date();
   const status = transitionStatus(before.status, decision.status, user.role);
   await updateVersion(tx, before.id, 'INSPECTED', input.expectedVersion, {
     status, decidedAt, decisionReason: decision.decisionReason
@@ -148,15 +156,15 @@ async function decide(tx, user, pkg, before, input) {
   return result;
 }
 
-export function changeRevision(prisma, user, pkg, rfiId, revisionNo, action, input) {
+export function changeRevision(prisma, user, pkg, rfiId, revisionNo, action, input, now) {
   return prisma.$transaction(async tx => {
     const before = await tx.rfiRevision.findFirst({ where: { rfiId, revisionNo, rfi: scope(user, pkg.id) },
       include: { segments } });
     if (!before) throw new ApiError(404, 'NOT_FOUND', 'RFI revision not found.');
     if (before.version !== input.expectedVersion) throw stateConflict(before, 'Revision has changed. Reload its current version.');
-    if (action === 'DECIDE') return decide(tx, user, pkg, before, input);
-    const changes = revisionChanges(before, user, action, input);
-    if (action === 'SUBMIT') await checkSubmission(tx, before);
+    if (action === 'DECIDE') return decide(tx, user, pkg, before, input, now);
+    const changes = revisionChanges(before, user, action, input, now);
+    if (action === 'SUBMIT') await checkSubmission(tx, before, now);
     await updateVersion(tx, before.id, before.status, input.expectedVersion, changes);
     if (action === 'EDIT' && changes.requestedRanges) {
       await tx.segment.deleteMany({ where: { revisionId: before.id, state: 'DRAFT' } });

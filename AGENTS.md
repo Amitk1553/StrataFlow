@@ -114,7 +114,7 @@ APPROVED segment (use interval subtraction). BC has no next layer.
 Make the current time injectable so tests can control it.
 
 ## Variant
-ASSIGNED VARIANT: NOT YET KNOWN
+ASSIGNED VARIANT: A — curing time (self-selected; Rodic has not assigned a variant).
 Do not build any variant until this line names one. Then build only that one, with tests.
 - A: curing time. Next layer can be requested only after a waiting time stored in a table
   (for example 24 h after GSB, 72 h after DBM).

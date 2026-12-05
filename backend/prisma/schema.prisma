@@ -70,12 +70,19 @@ model PackageMember {
 }
 
 model Layer {
+  curingRule CuringRule?
   id       Int           @id @default(autoincrement())
   name     String        @unique
   position Int           @unique
   rfis     Rfi[]
   plans    MonthlyPlan[]
   counters RfiCounter[]
+}
+
+model CuringRule {
+  lowerLayerId Int   @id
+  waitingHours Int
+  lowerLayer   Layer @relation(fields: [lowerLayerId], references: [id], onDelete: Restrict)
 }
 
 model RfiCounter {

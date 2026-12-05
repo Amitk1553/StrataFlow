@@ -44,3 +44,9 @@
 - Completed historical progress, on-demand weekly PDF and PNG strip export. Added non-admin package/layer discovery, revision display numbers and counter audit records. Protected existing lower-layer coverage during reordering and invalidated old sessions after account updates.
 - Ran the final build from an absent PostgreSQL volume in an isolated Compose project on port 3088. All four migrations applied, the seed loaded and the services became healthy. Parsed a weekly PDF, decoded a strip PNG, and verified both package memberships and the PKG-1 baseline.
 - Ran all 74 tests against PostgreSQL. Route checks cover all 30 documented operations, including role and membership boundaries, and anonymous access. Simultaneous scheduling, inspection and decision tests exercise separate engineer identities. The panel produced 0.3 km and a single winning approval. npm audit reported zero known vulnerabilities after updating the two Prisma CLI subdependencies.
+
+## Self-selected Variant A — December 6, 2026
+
+- Recorded the choice of curing time in AGENTS.md, README and the assumptions. Added the per-lower-layer rule table, upgrade migration and fresh seed defaults. Every submission and resubmission uses the workflow clock to check each segment's eligibility.
+- Ran the full PostgreSQL suite. All 77 tests passed, including the panel and three new integration cases for GSB, DBM and mixed approval times. Both configured waits were exercised one millisecond before, exactly at and one millisecond after the deadline.
+- Ran Compose against the existing demo database and queried the migrated configuration. GSB had 24 hours, DBM had 72 hours and every other layer had an effective wait of zero. The API health check confirmed PostgreSQL connectivity.

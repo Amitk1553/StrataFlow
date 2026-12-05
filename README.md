@@ -1,5 +1,13 @@
 # StrataFlow
 
+## Selected variant A — curing time
+
+I chose Variant A for this submission. Rodic has not assigned me a variant.
+
+On submission or resubmission, each requested metre must have finished curing on the layer immediately below. PostgreSQL stores the wait per lower layer in `CuringRule.waitingHours`: **24 hours after GSB**, **72 hours after DBM**, and **zero hours for an unlisted layer**. The clock starts at each approved segment's `approvedAt`. A stretch is eligible at the exact deadline. Embankment has no lower layer.
+
+A premature submission returns HTTP 422. `error.details.curingRanges` lists the affected metre ranges and their UTC `eligibleAt` timestamps. `missingRanges` lists any stretches still awaiting lower-layer approval, whose eligibility time is unknown. The draft can be retried with the same version. The PKG-1 demo seeds GSB approvals about 50 days before startup so the panel can run immediately.
+
 StrataFlow tracks requests for inspection and road progress. Contractors can draft and submit RFIs. Engineers can schedule inspections and approve or reject inspected stretches. Rejected stretches return to the contractor for correction.
 
 ## Run and check

@@ -67,7 +67,7 @@ op('post',rfis,'Create draft','Contractor. Use nonempty disjoint ranges in integ
 op('patch',rev,'Edit draft','Contractor. Supply at least one of description or requestedRanges.',ref('Rfi'),
   {body:obj({...version,...draft},['expectedVersion']),codes:[403,404,409]});
 for (const [action,description,body] of [
-  ['submit','Contractor. Checks all lower-layer gaps and active overlaps.',obj(version)],
+  ['submit','Contractor. Checks lower-layer approval and curing for every requested stretch, then active overlaps. A 422 can include missingRanges (unapproved) and curingRanges with startM, endM and UTC eligibleAt. The exact deadline is eligible.',obj(version)],
   ['schedule','Engineer. Appointment defaults to now.',obj({...version,scheduledAt:time},['expectedVersion'])],
   ['inspect','Engineer. Records inspection once the scheduled time arrives.',obj(version)],
   ['decision','Engineer. Empty approvedRanges rejects all work. Any rejection requires a reason and creates a new draft.',

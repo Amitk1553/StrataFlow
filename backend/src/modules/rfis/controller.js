@@ -16,7 +16,7 @@ export function rfiControllers(prisma) {
   function change(action, schema) {
     return async (req, res) => {
       const data = await changeRevision(prisma, req.user, req.pkg, parse(rfiId, req.params.id),
-        parse(revisionNo, req.params.revisionNo), action, parse(schema, req.body));
+        parse(revisionNo, req.params.revisionNo), action, parse(schema, req.body), req.app.locals.clock());
       res.json({ success: true, data: displayRevisionNumbers(data) });
     };
   }
